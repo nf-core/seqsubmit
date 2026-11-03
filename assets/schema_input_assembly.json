@@ -69,11 +69,52 @@
                 "meta": ["coverage"]
             },
             "run_accession": {
-                "type": "string",
-                "pattern": "^\\S+$",
-                "errorMessage": "Accession must be provided and cannot contain spaces",
-                "description": "ENA run accession(s) for the reads used to generate the metagenomic assembly. Reads must already be submitted to ENA. For co-assemblies, use semicolon-separated values (e.g. ERR000001;ERR000002)",
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^[^\\s;]+(;[^\\s;]+)*$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Run accession cannot contain spaces",
+                "description": "ENA run accession(s) for the reads used to generate the metagenomic assembly. Reads must already be submitted to ENA. For co-assemblies, use semicolon-separated values (e.g. ERR000001;ERR000002). Provide either run_accession or sample_accession",
                 "meta": ["run_accession"]
+            },
+            "sample_accession": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^(SAM(N|D|E|EA)[0-9]+|[EDS]RS[0-9]+)(;(SAM(N|D|E|EA)[0-9]+|[EDS]RS[0-9]+))*$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Sample accession must be an ENA/INSDC sample accession (e.g. SAMEA00000001 or ERS000001); use semicolons to separate several",
+                "description": "ENA sample accession(s) of the sample(s) used to generate the metagenomic assembly, used when the source reads are not submitted to ENA as runs. Samples must already be submitted to ENA. For co-assemblies, use semicolon-separated values (e.g. SAMEA00000001;SAMEA00000002). Provide either run_accession or sample_accession",
+                "meta": ["sample_accession"]
+            },
+            "platform": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^\\S.*$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Platform cannot start with a space",
+                "description": "Sequencing instrument model(s) used to generate the reads, e.g. Illumina HiSeq 2500. Required when sample_accession is provided. When run_accession is provided, it is taken from the ENA runs if left empty. For several instruments, use semicolon-separated values",
+                "meta": ["platform"]
             },
             "assembler": {
                 "type": "string",
@@ -83,7 +124,14 @@
                 "meta": ["assembler"]
             },
             "assembler_version": {
-                "anyOf": [{ "type": "string" }, { "type": "number" }],
+                "anyOf": [
+                    {
+                        "type": "string"
+                    },
+                    {
+                        "type": "number"
+                    }
+                ],
                 "pattern": "^\\S+$",
                 "errorMessage": "Assembler version must be provided and cannot contain spaces",
                 "description": "Version of the assembler software used to generate the assembly, e.g. 1.0.0",
@@ -114,29 +162,58 @@
                 "meta": ["tax_id"]
             }
         },
-        "required": ["id", "fasta", "run_accession", "assembler", "assembler_version"],
-        "anyOf": [
+        "required": ["id", "fasta", "assembler", "assembler_version"],
+        "allOf": [
             {
-                "properties": {
-                    "fastq_1": {
-                        "type": "string",
-                        "minLength": 1
+                "anyOf": [
+                    {
+                        "properties": {
+                            "fastq_1": {
+                                "type": "string",
+                                "minLength": 1
+                            }
+                        },
+                        "required": ["fastq_1"]
+                    },
+                    {
+                        "properties": {
+                            "coverage": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                            }
+                        },
+                        "required": ["coverage"]
                     }
-                },
-                "required": ["fastq_1"]
+                ],
+                "errorMessage": "Either reads or coverage must be provided in the sample sheet for each assembly"
             },
             {
-                "properties": {
-                    "coverage": {
-                        "type": "number",
-                        "exclusiveMinimum": 0
+                "anyOf": [
+                    {
+                        "properties": {
+                            "run_accession": {
+                                "type": "string",
+                                "minLength": 1
+                            }
+                        },
+                        "required": ["run_accession"]
+                    },
+                    {
+                        "properties": {
+                            "sample_accession": {
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "platform": {
+                                "type": "string",
+                                "minLength": 1
+                            }
+                        },
+                        "required": ["sample_accession", "platform"]
                     }
-                },
-                "required": ["coverage"]
+                ],
+                "errorMessage": "Either run_accession, or sample_accession together with platform, must be provided for each assembly"
             }
-        ],
-        "errorMessage": {
-            "anyOf": "Either reads or coverage must be provided in the sample sheet for each assembly"
-        }
+        ]
     }
 }

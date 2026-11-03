@@ -406,17 +406,37 @@ def extract_accession_from_receipt(receipt: ET.Element) -> str:
     raise CoassemblyRegistrationError("ENA sample submission succeeded but no SAMPLE accession found in receipt XML")
 
 
-def register_virtual_sample(run_accessions: list[str], test: bool, private: bool = False, default_country=None, default_date=None, default_taxid=None) -> str:
+def get_runs_samples(run_accessions: list[str], private: bool = False) -> list[str]:
     """
-    Register a virtual sample for co-assemblies based on run accessions.
+    Retrieve the sample accessions linked to runs from the ENA Portal API.
 
     Args:
         run_accessions (list[str]): A list of run accessions for the co-assembly.
+        private (bool): Query with Webin auth to access private data.
+
+    Returns:
+        list[str]: The sample accession of each run, in the order of the runs.
+    """
+    sample_accessions = []
+    for run in run_accessions:
+        sample_acc = get_run_sample(run, private=private)
+        logger.info(f"Run {run} is linked to sample {sample_acc}")
+        sample_accessions.append(sample_acc)
+    return sample_accessions
+
+
+def register_virtual_sample(sample_accessions: list[str], test: bool, private: bool = False, default_country=None, default_date=None, default_taxid=None) -> str:
+    """
+    Register a virtual sample for co-assemblies based on source sample accessions.
+
+    Args:
+        sample_accessions (list[str]): A list of source sample accessions for the co-assembly.
         test (bool): Whether to use the test submission endpoint.
         private (bool): Whether source runs/samples are private (query ENA with Webin auth).
 
     Returns:
-        str: The sample accession of the registered virtual sample.
+        str: The sample accession of the registered virtual sample, or an empty string
+            if all source samples are the same sample.
 
     Raises:
         CoassemblyRegistrationError: If validation or submission fails.
@@ -426,17 +446,12 @@ def register_virtual_sample(run_accessions: list[str], test: bool, private: bool
     else:
         submit_url = PROD_SUBMIT_URL
 
-    sample_accessions = []
     taxon_ids = []
     scientific_names = []
     countries = []
     collection_dates = []
 
-    for run in run_accessions:
-        sample_acc = get_run_sample(run, private=private)
-        logger.info(f"Run {run} is linked to sample {sample_acc}")
-        sample_accessions.append(sample_acc)
-
+    for sample_acc in sample_accessions:
         taxon_id, scientific_name, country, collection_date = get_sample_metadata(sample_acc, private=private)
         logger.info(f"Metadata for sample {sample_acc}: tax_id={taxon_id}, scientific_name={scientific_name}, country={country}, collection_date={collection_date}")
         if not taxon_id:
@@ -450,7 +465,7 @@ def register_virtual_sample(run_accessions: list[str], test: bool, private: bool
 
     unique_samples = sorted(set(sample_accessions))
     if len(unique_samples) == 1:
-        logger.info(f"All source runs belong to one sample ({unique_samples[0]}); keeping original row unchanged")
+        logger.info(f"All source runs/samples belong to one sample ({unique_samples[0]}); no virtual sample is registered")
         return ""
 
     merged_collection_date = merge_or_not_provided(collection_dates, default_date)
@@ -524,7 +539,7 @@ def main() -> int:
         reader = csv.DictReader(handle)
         fieldnames = reader.fieldnames or []
         if "Runs" not in fieldnames:
-            raise CoassemblyRegistrationError("Input CSV must have a 'Runs' column with ENA run accessions")
+            raise CoassemblyRegistrationError("Input CSV must have a 'Runs' column with ENA run accessions (empty when source samples are given in 'Sample')")
         rows = list(reader)
 
     # The script may add/update the Sample value; ensure the output schema includes it
@@ -533,26 +548,41 @@ def main() -> int:
 
     updated_rows: list[dict[str, str]] = []
     for row in rows:
-        run_accessions = row["Runs"].split(",")
+        # Source samples are either looked up from the runs or, when no runs are given, listed in the Sample column
+        run_accessions = [acc for acc in row["Runs"].split(",") if acc]
+        source_samples = [acc for acc in (row.get("Sample") or "").split(",") if acc]
 
-        logger.info(f"Processing assembly with runs: {run_accessions}")
+        if run_accessions:
+            logger.info(f"Processing assembly with runs: {run_accessions}")
+            accessions = run_accessions
+        else:
+            logger.info(f"Processing assembly with samples: {source_samples}")
+            accessions = source_samples
 
         # Skip non-coassembly rows by design
-        if len(run_accessions) <= 1:
-            logger.info("Single run found; skipping coassembly sample registration for this row")
+        if len(accessions) <= 1:
+            logger.info("Single run or sample found; skipping coassembly sample registration for this row")
             updated_rows.append(row)
             continue
 
+        if run_accessions:
+            source_samples = get_runs_samples(run_accessions, private=args.private)
+
         virtual_sample = register_virtual_sample(
-            run_accessions=run_accessions,
+            sample_accessions=source_samples,
             test=args.test,
             private=args.private,
             default_country=args.default_country,
             default_date=args.default_date,
             default_taxid=args.default_taxid,
         )
-        if virtual_sample or virtual_sample == "":
+        if virtual_sample:
             row["Sample"] = virtual_sample
+        elif run_accessions:
+            # assembly_uploader takes the sample from the runs
+            row["Sample"] = ""
+        else:
+            row["Sample"] = source_samples[0]
         updated_rows.append(row)
 
     logger.info(f"Writing updated assembly metadata to: {args.output}")

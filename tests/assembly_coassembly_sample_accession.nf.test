@@ -1,0 +1,49 @@
+nextflow_pipeline {
+
+    name "Test assembly submission workflow - coassembly_sample_accession"
+    script "../main.nf"
+    tag "pipeline"
+    tag "mode_assembly"
+    tag "test_assembly_coassembly_sample_accession"
+    profile "test_assembly_coassembly_sample_accession"
+
+    test("-profile test_assembly_coassembly_sample_accession") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            // stable_name: All files + folders in ${params.outdir}/ with a stable name
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            // stable_path: All files in ${params.outdir}/ with stable content
+            // assemblies_metadata.csv holds the co-assembly sample accession, newly registered on every --test run
+            def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore', ignore: ['**/upload/assemblies_metadata.csv'])
+            // Early failure no need to test the rest of snapshots
+            assert workflow.success
+            def succeeded_tasks = workflow.trace.succeeded()*.name
+            assertAll(
+                // Coverage is computed with CoverM and the source samples are registered as a virtual co-assembly sample
+                { assert succeeded_tasks.any { it.contains(':COVERM_CONTIG') } },
+                { assert succeeded_tasks.any { it.contains(':REGISTER_COASSEMBLY_SAMPLE') } },
+                {
+                    // No runs: the assembly is linked to the virtual sample and the platform comes from the samplesheet
+                    def row = path("$outputDir/metagenomic_assemblies/upload/assemblies_metadata.csv").readLines()[1]
+                    assert row ==~ /,1\.263635324935214,SPAdes,3\.15,genome\.fna\.gz,ERS\d+,metagenome,Illumina HiSeq 2500/
+                },
+                { assert snapshot(
+                    // Number of successful tasks
+                    workflow.trace.succeeded().size(),
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_seqsubmit_software_mqc_versions.yml"),
+                    // All stable path name, with a relative path
+                    stable_name,
+                    // All files with stable contents
+                    stable_path
+                ).match() }
+            )
+        }
+    }
+}
