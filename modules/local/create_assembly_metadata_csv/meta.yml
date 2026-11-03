@@ -17,7 +17,9 @@ input:
         description: |
           Groovy Map containing sample information:
           - id: Sample identifier
-          - run_accession: ENA run accession
+          - run_accession: ENA run accession(s); a list for co-assemblies
+          - sample_accession: ENA sample accession(s), used instead of run_accession; a list for co-assemblies
+          - platform: Sequencing instrument model(s), comma-separated (optional with run_accession)
           - coverage: Assembly coverage value
           - assembler: Name of the assembler used
           - assembler_version: Version of the assembler
@@ -37,8 +39,9 @@ output:
           type: file
           description: |
             CSV file containing assembly metadata to be used as input for the assembly_uploader,
-            with columns Runs, Coverage, Assembler, Version, Filepath, Sample (empty) and
-            Library (assembly_type value, defines ASSEMBLY_TYPE in the ENA manifest)
+            with columns Runs, Coverage, Assembler, Version, Filepath, Sample (sample accession(s),
+            empty when run accessions are given), Library (assembly_type value, defines ASSEMBLY_TYPE
+            in the ENA manifest) and Platform
           pattern: "*_assembly_metadata.csv"
 
 authors:

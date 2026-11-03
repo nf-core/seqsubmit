@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added co-assembly submission to `ASSEMBLYSUBMIT`: a samplesheet row can list several semicolon-separated run accessions (and matching read files for coverage calculation)
   - When the source runs belong to different ENA samples, a virtual sample with a `composed of` attribute is registered and the co-assembly is submitted under it
   - Optional `tax_id` samplesheet column to set the taxon of the virtual co-assembly sample when the source samples have different taxa
+- [#29](https://github.com/nf-core/seqsubmit/issues/29)
+  - Assemblies can be submitted without submitting the raw reads: new `sample_accession` and `platform` samplesheet columns link an assembly to ENA sample(s) instead of runs
+  - Co-assemblies of several samples listed in `sample_accession` are submitted under a registered virtual sample, as for runs from different samples
 
 - [#124](https://github.com/nf-core/seqsubmit/pull/124)
   - Added the template's `SEQSUBMIT` workflow (`workflows/seqsubmit.nf`). It runs `GENOMESUBMIT`, `ASSEMBLYSUBMIT` or `READSUBMIT` depending on `--mode`, then collates software versions and runs MultiQC once for all modes. The mode workflows now emit their MultiQC files instead of each running MultiQC.

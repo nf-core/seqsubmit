@@ -37,6 +37,38 @@ nextflow_process {
 
     }
 
+    test("test_create_assembly_metadata_csv - sample accessions") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [
+                        id: 'test_coassembly',
+                        run_accession: [],
+                        sample_accession: ['SAMEA00000001', 'SAMEA00000002'],
+                        platform: 'Illumina HiSeq 2500',
+                        coverage: 50.5,
+                        assembler: 'metaspades',
+                        assembler_version: '3.15.5',
+                        assembly_type: 'metagenome'
+                    ],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/viralrecon/genome/NC_045512.2/GCF_009858895.2_ASM985889v3_genomic.200409.fna.gz')
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.csv[0][1]).readLines()[1] == '"",50.5,metaspades,3.15.5,GCF_009858895.2_ASM985889v3_genomic.200409.fna.gz,"SAMEA00000001,SAMEA00000002",metagenome,"Illumina HiSeq 2500"' },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
     test("test_create_assembly_metadata_csv - stub") {
 
         options "-stub"

@@ -12,7 +12,7 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-                        "test_sample_assembly_metadata.csv:md5,000897a94b9f0873867fa463790583f2"
+                        "test_sample_assembly_metadata.csv:md5,3ebc5740c1c93efcb3cf4f2fdc230188"
                     ]
                 ],
                 "1": [
@@ -32,12 +32,12 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-                        "test_sample_assembly_metadata.csv:md5,000897a94b9f0873867fa463790583f2"
+                        "test_sample_assembly_metadata.csv:md5,3ebc5740c1c93efcb3cf4f2fdc230188"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-29T15:18:32.564715",
+        "timestamp": "2026-11-02T13:48:04.867496",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.1"
@@ -85,6 +85,64 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
+        }
+    },
+    "test_create_assembly_metadata_csv - sample accessions": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test_coassembly",
+                            "run_accession": [
+                                
+                            ],
+                            "sample_accession": [
+                                "SAMEA00000001",
+                                "SAMEA00000002"
+                            ],
+                            "platform": "Illumina HiSeq 2500",
+                            "coverage": 50.5,
+                            "assembler": "metaspades",
+                            "assembler_version": "3.15.5",
+                            "assembly_type": "metagenome"
+                        },
+                        "test_coassembly_assembly_metadata.csv:md5,7fb635e41be449b8d01302eef7cb08de"
+                    ]
+                ],
+                "1": [
+                    [
+                        "CREATE_ASSEMBLY_METADATA_CSV",
+                        "bash",
+                        "5.2.37(1)-release"
+                    ]
+                ],
+                "csv": [
+                    [
+                        {
+                            "id": "test_coassembly",
+                            "run_accession": [
+                                
+                            ],
+                            "sample_accession": [
+                                "SAMEA00000001",
+                                "SAMEA00000002"
+                            ],
+                            "platform": "Illumina HiSeq 2500",
+                            "coverage": 50.5,
+                            "assembler": "metaspades",
+                            "assembler_version": "3.15.5",
+                            "assembly_type": "metagenome"
+                        },
+                        "test_coassembly_assembly_metadata.csv:md5,7fb635e41be449b8d01302eef7cb08de"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-11-02T13:48:10.099845",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.1"
         }
     }
 }
