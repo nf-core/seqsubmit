@@ -85,7 +85,7 @@ Database input is taken from `--cat_db` when provided; otherwise the workflow bu
 > [!WARNING]
 > GTDB-Tk classifies only bacteria and archaea. Use `--taxonomy_tool gtdbtk` only if you do not expect eukaryotes in your MAGs/bins. The pipeline fails if a genome cannot be classified by GTDB-Tk; in that case provide `NCBI_lineage` in the samplesheet or use `--taxonomy_tool catpack`.
 
-All genomes without `NCBI_lineage` are classified together in a single GTDB-Tk job (`gtdbtk classify_wf --skip_ani_screen`) against the database given with `--gtdbtk_db`. GTDB-Tk uses FASTA file names (without extension) as genome IDs, so file names must be unique.
+All genomes without `NCBI_lineage` are classified together in a single GTDB-Tk job (`gtdbtk classify_wf`) against the database given with `--gtdbtk_db`. GTDB-Tk always runs an ANI screen with skani first: genomes that pass it get their species from ANI and are not placed in the reference tree. GTDB-Tk uses FASTA file names (without extension) as genome IDs, so file names must be unique.
 
 GTDB taxonomy is then converted to NCBI taxonomy, because ENA supports only NCBI taxonomy for submission. The conversion is done by `gtdb_to_ncbi_majority_vote.py` from GTDB-Tk with the GTDB metadata tables (`--gtdbtk_ar53_metadata`, `--gtdbtk_bac120_metadata`). The `Majority vote NCBI classification` column (NCBI names with rank prefixes, e.g. `d__Bacteria;p__Pseudomonadota;...`) is written to `NCBI_lineage`.
 
