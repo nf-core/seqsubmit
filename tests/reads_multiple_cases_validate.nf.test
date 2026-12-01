@@ -34,13 +34,11 @@ nextflow_pipeline {
                     stable_path
                 ).match() },
                 {
-                    // CREATE_READS_MANIFEST output is not published, so look it up in the work dir
-                    // (skip symlinks staged into downstream tasks)
+                    // CREATE_READS_MANIFEST output is published to reads/upload/manifests/<id>.manifest
+                    // (excluded from md5 checks in tests/.nftignore: NAME has a timestamp suffix)
                     def manifests = [:]
-                    new File("$workDir").eachFileRecurse(groovy.io.FileType.FILES) { f ->
-                        if (f.name.endsWith(".manifest") && !java.nio.file.Files.isSymbolicLink(f.toPath())) {
-                            manifests[f.name] = f.readLines()
-                        }
+                    new File("$outputDir/reads/upload/manifests").eachFileMatch(~/.*\.manifest/) { f ->
+                        manifests[f.name] = f.readLines()
                     }
                     // One manifest per samplesheet row
                     assert manifests.keySet() == ["bacteroides_fragilis.manifest", "bacteroides_fragilis_ont_bam.manifest"] as Set

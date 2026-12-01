@@ -3,9 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.0.1dev - [date]
+## v2.0.0 - [unreleased<!-- TODO nf-core: replace with date on release -->]
 
 ### `Added`
+
+- [#128](https://github.com/nf-core/seqsubmit/pull/128)
+  - Replaced custom eukcc/single module with nf-core
 
 - [#126](https://github.com/nf-core/seqsubmit/pull/126)
   - Simplified tests for READSUBMIT and ASSEMBLYSUBMIT by joining test samplesheets
