@@ -51,7 +51,7 @@ workflow TAXONOMY_ASSIGNMENT {
                 if (duplicated) {
                     error("GTDB-Tk classifies all genomes in one run, so FASTA file names must be unique. Duplicated names: ${duplicated.join(', ')}")
                 }
-                [ [id: 'gtdbtk'], fastas ]
+                [ [id: 'all_genomes'], fastas ]
             }
 
         // Database is required only when there is at least one genome to classify.
