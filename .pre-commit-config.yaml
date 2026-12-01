@@ -1,4 +1,12 @@
 repos:
+  - repo: local
+    hooks:
+      - id: sync-common-params
+        name: Sync common parameters table from docs/usage.md into docs/usage/*.md
+        entry: python3 .hooks/sync_common_params.py
+        language: system
+        files: ^docs/usage(\.md|/.*\.md)$
+        pass_filenames: false
   - repo: https://github.com/pre-commit/mirrors-prettier
     rev: "v3.1.0"
     hooks:
