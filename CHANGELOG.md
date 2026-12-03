@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- Database parameter validation in `nextflow_schema.json`
+  - `--gtdbtk_db`, `--cat_db`, `--busco_db`, `--eukcc_db` must be a folder or a `.tar.gz`/`.tgz` archive (`--cat_db`: `.tar.gz` only); `--checkm2_db` must be a `.dmnd` file; GTDB metadata tables must be `.tsv`/`.tsv.gz`
+  - `--gtdbtk_db` no longer accepts URLs
+  - `--gtdbtk_db` is required with `--taxonomy_tool gtdbtk`, and can only be used with it; `--cat_db` can only be used with `--taxonomy_tool catpack`; `--busco_db` can only be used with `--eukaryotic_completeness_tool busco`; `--eukcc_db` is required in `mags`/`bins` modes
+
 - [#128](https://github.com/nf-core/seqsubmit/pull/128)
   - Replaced custom eukcc/single module with nf-core
 

@@ -44,8 +44,8 @@ input:
   - gtdbtk_db:
       type: directory
       description: |
-        GTDB-Tk reference database as a local directory or .tar.gz/.tgz archive (local path or URL).
-        Required when taxonomy_tool is 'gtdbtk' and there is at least one genome to classify.
+        GTDB-Tk reference database as a local directory or .tar.gz/.tgz archive (local path, URLs are not supported).
+        Required when taxonomy_tool is 'gtdbtk' (enforced by the pipeline parameter schema).
   - gtdbtk_ar53_metadata:
       type: file
       description: |
