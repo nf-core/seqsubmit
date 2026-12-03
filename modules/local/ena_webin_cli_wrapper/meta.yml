@@ -19,6 +19,8 @@ input:
         description: |
           Groovy Map containing sample information.
           e.g. `[ id:'sample1' ]`
+          Optional `assembly_type` (`metagenome` or `metatranscriptome`) overrides `webincli_context`:
+          `metagenome` is submitted with the `genome` context, `metatranscriptome` with the `transcriptome` context.
     - submission_item:
         type: file
         description: |
@@ -33,6 +35,11 @@ input:
   - - webincli_mode:
         type: value
         description: "Webin-CLI mode. Allowed values: `submit` or `validate`."
+  - - webincli_context:
+        type: value
+        description: |
+          Webin-CLI submission context (e.g. `genome`, `transcriptome`, `reads`).
+          Used when `meta.assembly_type` is not set.
 
 output:
   - accessions:

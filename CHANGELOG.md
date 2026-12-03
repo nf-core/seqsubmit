@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- Resolved https://github.com/nf-core/seqsubmit/issues/130: metatranscriptome assemblies (`assembly_type: metatranscriptome`) are now submitted with the Webin-CLI `transcriptome` context instead of `genome`
+
 - [#126](https://github.com/nf-core/seqsubmit/pull/126)
   - Resolved https://github.com/nf-core/seqsubmit/issues/115 by changing format of file given to MultiQC as input
 

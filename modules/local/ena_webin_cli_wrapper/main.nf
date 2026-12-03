@@ -33,12 +33,17 @@ process ENA_WEBIN_CLI_WRAPPER {
     def args               = task.ext.args   ?: ""
     def prefix             = task.ext.prefix ?: "${meta.id}"
     def test_flag          = test_upload     ? "--test" : ""
+    // Per-sample assembly type overrides the context given to the module:
+    // metatranscriptome assemblies are submitted with the 'transcriptome' context, metagenome assemblies with 'genome'
+    // https://ena-docs.readthedocs.io/en/latest/submit/assembly/metatranscriptome.html
+    def assembly_type_contexts = [metagenome: 'genome', metatranscriptome: 'transcriptome']
+    def context            = assembly_type_contexts[meta.assembly_type] ?: webincli_context
 
     """
     webin_cli_handler \\
       -m ${manifest} \\
       -o ${prefix}_accessions.tsv \\
-      -c ${webincli_context} \\
+      -c ${context} \\
       --mode ${webincli_mode} \\
       ${test_flag} \\
       ${args}
