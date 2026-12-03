@@ -1,17 +1,17 @@
 ## `metagenomic_assemblies` mode
 
 > [!NOTE]
-> This page covers only this mode. For settings shared by all modes (ENA credentials, submission study, TEST vs LIVE server, data privacy, TPA, running the pipeline), see the main [usage documentation](../usage.md).
+> This page covers only this mode. For settings shared by all modes (ENA credentials, submission study, TEST vs LIVE ENA submission server, data privacy, TPA, running the pipeline), see the main [usage documentation](../usage.md).
 
 ### Prerequisites
 
 In addition to the general [prerequisites](../usage.md#before-you-start), for `metagenomic_assemblies` mode:
 
-- The raw reads used to generate the assemblies have to be submitted to INSDC/ENA to obtain the corresponding run accessions. Refer to the [ENA documentation](https://ena-docs.readthedocs.io/en/latest/submit/reads.html) for details. You can use `seqsubmit` in `reads` mode to do this. Assigned run accessions must be provided in the `run_accession` column of the samplesheet.
+- The raw reads used to generate the assemblies have to be submitted to INSDC/ENA to obtain the corresponding run accessions. Refer to the [ENA documentation](https://ena-docs.readthedocs.io/en/latest/submit/reads.html) for details. Once samples are registered, you can use `seqsubmit` in `reads` mode to perform submission of raw reads. Assigned run accessions must be provided in the `run_accession` column of the samplesheet.
 
 ### Samplesheet input
 
-You will need to create a samplesheet with information about the metagenomic assemblies you would like to submit before running the pipeline. Use `--input` to specify its location. It must be a comma-separated file with the structure that follows [assets/schema_input_assembly.json](../assets/schema_input_assembly.json).
+You will need to create a samplesheet with information about the metagenomic assemblies you would like to submit before running the pipeline. Use `--input` to specify its location. The file structure must follow [assets/schema_input_assembly.json](../assets/schema_input_assembly.json).
 
 Example:
 
@@ -74,7 +74,9 @@ Parameters common to all modes:
 
 <!-- COMMON_PARAMS:END -->
 
-Example `metagenomic_assemblies` mode upload to TEST server, run command with docker:
+### :warning: Make sure you have set `--test_upload false` before your real submission
+
+Example `metagenomic_assemblies` mode upload to **TEST** server, run command with docker:
 
 ```bash
 nextflow run nf-core/seqsubmit \
@@ -87,7 +89,7 @@ nextflow run nf-core/seqsubmit \
     --outdir assembly_submission
 ```
 
-Example `metagenomic_assemblies` mode upload to LIVE server, run command with docker:
+Example `metagenomic_assemblies` mode upload to **LIVE** server, run command with docker:
 
 ```bash
 nextflow run nf-core/seqsubmit \
