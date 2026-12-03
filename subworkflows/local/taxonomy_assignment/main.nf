@@ -28,7 +28,7 @@ workflow TAXONOMY_ASSIGNMENT {
     ch_fasta               // channel: [ val(meta), path(fasta) ] - genomes without NCBI_lineage
     taxonomy_tool          // val: catpack or gtdbtk
     cat_db                 // val: CAT_pack database - local directory or .tar.gz archive, or null to download
-    gtdbtk_db              // val: GTDB-Tk database - local directory or .tar.gz/.tgz archive (path or URL)
+    gtdbtk_db              // val: GTDB-Tk database - local directory or .tar.gz/.tgz archive (local path, no URLs)
     gtdbtk_ar53_metadata   // val: GTDB archaeal metadata table (ar53_metadata_r*.tsv.gz) for the GTDB -> NCBI conversion
     gtdbtk_bac120_metadata // val: GTDB bacterial metadata table (bac120_metadata_r*.tsv.gz) for the GTDB -> NCBI conversion
 
@@ -54,15 +54,12 @@ workflow TAXONOMY_ASSIGNMENT {
                 [ [id: 'all_genomes'], fastas ]
             }
 
-        // Database is required only when there is at least one genome to classify.
-        // An archive is extracted with GTDBTK_DB_UNTAR, a directory is used as is.
-        def gtdbtk_db_file = gtdbtk_db ? file(gtdbtk_db, checkIfExists: true) : null
+        // --gtdbtk_db presence and format (folder or .tar.gz/.tgz, no URLs) are checked by nextflow_schema.json.
+        // An archive is extracted with GTDBTK_DB_UNTAR (only if there is at least one genome to classify),
+        // a directory is used as is.
+        def gtdbtk_db_file = file(gtdbtk_db, checkIfExists: true)
         def ch_gtdbtk_db
-        if (!gtdbtk_db_file) {
-            ch_gtdbtk_db = ch_gtdbtk_input.map { _meta, _fastas ->
-                error("Genomes without NCBI_lineage were found and --taxonomy_tool is 'gtdbtk', but --gtdbtk_db is not provided. Please provide the GTDB-Tk database.")
-            }
-        } else if (gtdbtk_db_file.name.endsWith('.tar.gz') || gtdbtk_db_file.name.endsWith('.tgz')) {
+        if (gtdbtk_db_file.name.endsWith('.tar.gz') || gtdbtk_db_file.name.endsWith('.tgz')) {
             GTDBTK_DB_UNTAR (
                 ch_gtdbtk_input.map { _meta, _fastas -> [ [id: 'gtdbtk_db'], gtdbtk_db_file ] }
             )
@@ -70,7 +67,7 @@ workflow TAXONOMY_ASSIGNMENT {
         } else if (gtdbtk_db_file.isDirectory()) {
             ch_gtdbtk_db = channel.value([ [id: 'gtdbtk_db'], gtdbtk_db_file ])
         } else {
-            error("GTDB-Tk database '${gtdbtk_db}' must be a local directory or a .tar.gz/.tgz archive (local path or URL)")
+            error("GTDB-Tk database '${gtdbtk_db}' must be a local directory or a .tar.gz/.tgz archive (URLs are not supported)")
         }
 
         GTDBTK_CLASSIFYWF (
