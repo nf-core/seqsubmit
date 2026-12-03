@@ -1,7 +1,7 @@
 ## `mags` and `bins` modes
 
 > [!NOTE]
-> This page covers only this mode. For settings shared by all modes (ENA credentials, submission study, TEST vs LIVE server, data privacy, TPA, running the pipeline), see the main [usage documentation](../usage.md).
+> This page covers only this mode. For settings shared by all modes (ENA credentials, submission study, TEST vs LIVE ENA submission server, data privacy, TPA, running the pipeline), see the main [usage documentation](../usage.md).
 
 ### Prerequisites
 
@@ -11,7 +11,7 @@ In addition to the general [prerequisites](../usage.md#before-you-start), for `m
 
 ### Samplesheet input
 
-You will need to create a samplesheet with information about the MAGs/bins you would like to submit before running the pipeline. Use `--input` to specify its location. It must be a comma-separated file with the structure that follows [assets/schema_input_genome.json](../assets/schema_input_genome.json).
+You will need to create a samplesheet with information about the MAGs/bins you would like to submit before running the pipeline. Use `--input` to specify its location. The file structure must follow [assets/schema_input_genome.json](../assets/schema_input_genome.json).
 
 Example:
 
@@ -111,6 +111,8 @@ Parameters common to all modes:
 | `--release_date`                           | No           | Use if you want to keep your data private in ENA after submission until a particular date (format: YYYY-MM-DD). Data stays private until this date, then is automatically released and indexed by ENA. Must be no more than 2 years from today. Omit to release the study publicly immediately.                                                                                       |
 
 <!-- COMMON_PARAMS:END -->
+
+### :warning: Make sure you have set `--test_upload false` before your real submission
 
 Example `mags` mode upload to TEST server, run command with docker:
 
