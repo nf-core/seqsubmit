@@ -10,8 +10,8 @@ process ENA_WEBIN_CLI_WRAPPER {
 
     // ena-webin-cli 11.0.0 + mgnify-pipelines-toolkit 1.5.8
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'docker://quay.io/microbiome-informatics/java_mgnify-pipelines-toolkit:1.5.8':
-        'quay.io/microbiome-informatics/java_mgnify-pipelines-toolkit:1.5.8' }"
+        'oras://community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:9e38489dc2771f87':
+        'community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:ea4206c128471363' }"
     stageInMode 'copy'
 
     input:
