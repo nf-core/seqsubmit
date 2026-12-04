@@ -126,29 +126,6 @@
                     "then": {
                         "required": ["gtdbtk_db", "gtdbtk_ar53_metadata", "gtdbtk_bac120_metadata"]
                     }
-                },
-                {
-                    "if": { "required": ["gtdbtk_db"] },
-                    "then": {
-                        "properties": {
-                            "taxonomy_tool": {
-                                "const": "gtdbtk",
-                                "errorMessage": "`--gtdbtk_db` is provided, so `--taxonomy_tool` must be `gtdbtk`. Remove `--gtdbtk_db` or set `--taxonomy_tool gtdbtk`."
-                            }
-                        },
-                        "required": ["taxonomy_tool"]
-                    }
-                },
-                {
-                    "if": { "required": ["cat_db"] },
-                    "then": {
-                        "properties": {
-                            "taxonomy_tool": {
-                                "const": "catpack",
-                                "errorMessage": "`--cat_db` is provided, so `--taxonomy_tool` must be `catpack`. Remove `--cat_db` or set `--taxonomy_tool catpack`."
-                            }
-                        }
-                    }
                 }
             ]
         },
@@ -185,7 +162,7 @@
             "properties": {
                 "busco_db": {
                     "type": "string",
-                    "description": "BUSCO `*_odb10` or `*_odb12` lineage dataset as an uncompressed folder or a `.tar.gz`/`.tgz` archive (local path or URL), e.g. `https://busco-data.ezlab.org/v5/data/lineages/eukaryota_odb10.2024-01-08.tar.gz`. A folder is expected to contain a `lineages` subfolder with the lineage dataset, e.g. `lineages/eukaryota_odb10`. If provided, BUSCO runs in offline mode. If omitted, BUSCO downloads the lineage set by `--busco_db_lineage` during the run (requires an internet connection). Can only be used with `--eukaryotic_completeness_tool busco`.",
+                    "description": "BUSCO `*_odb10` or `*_odb12` lineage dataset as an uncompressed folder or a `.tar.gz`/`.tgz` archive (local path or URL), e.g. `https://busco-data.ezlab.org/v5/data/lineages/eukaryota_odb10.2024-01-08.tar.gz`. A folder is expected to contain a `lineages` subfolder with the lineage dataset, e.g. `lineages/eukaryota_odb10`. If provided, BUSCO runs in offline mode. If omitted, BUSCO downloads the lineage set by `--busco_db_lineage` during the run (requires an internet connection). Used only with `--eukaryotic_completeness_tool busco`.",
                     "format": "path",
                     "exists": true,
                     "pattern": "^(?:.*\\.(?:tar\\.gz|tgz)|(?!(?:https?|ftp)://)(?!.*\\.(?:gz|zip|tar|bz2|xz|zst|7z|rar)$).*)$",
@@ -222,30 +199,7 @@
                     "enum": ["eukcc", "busco"],
                     "default": "eukcc"
                 }
-            },
-            "allOf": [
-                {
-                    "if": { "required": ["busco_db"] },
-                    "then": {
-                        "properties": {
-                            "eukaryotic_completeness_tool": {
-                                "const": "busco",
-                                "errorMessage": "`--busco_db` is provided, so `--eukaryotic_completeness_tool` must be `busco`. Remove `--busco_db` or set `--eukaryotic_completeness_tool busco`."
-                            }
-                        },
-                        "required": ["eukaryotic_completeness_tool"]
-                    }
-                },
-                {
-                    "if": {
-                        "properties": { "mode": { "enum": ["mags", "bins"] } },
-                        "required": ["mode"]
-                    },
-                    "then": {
-                        "required": ["eukcc_db"]
-                    }
-                }
-            ]
+            }
         },
         "institutional_config_options": {
             "title": "Institutional config options",
