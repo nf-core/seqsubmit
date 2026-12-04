@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#144](https://github.com/nf-core/seqsubmit/pull/144)
+  - Updated `genome_uploader` to v3.1.2
+
 - [#126](https://github.com/nf-core/seqsubmit/pull/126)
   - Resolved https://github.com/nf-core/seqsubmit/issues/115 by changing format of file given to MultiQC as input
 
