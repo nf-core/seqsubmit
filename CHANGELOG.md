@@ -81,6 +81,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Dependencies`
 
+- [#129](https://github.com/nf-core/seqsubmit/pull/129)
+  - Updated `ena-webin-cli` from 9.0.3 to 11.0.0 in `ENA_WEBIN_CLI_WRAPPER`, as ENA no longer accepts submissions from Webin-CLI versions below 10.0.0
+  - Updated `mgnify-pipelines-toolkit` from 1.5.5 to 1.5.8 in `ENA_WEBIN_CLI_WRAPPER`, `CREATE_READS_MANIFEST` and `REGISTERSTUDY`
+
 ### `Deprecated`
 
 - [#104](https://github.com/nf-core/seqsubmit/pull/104) and [#126](https://github.com/nf-core/seqsubmit/pull/126)
