@@ -308,6 +308,8 @@ nextflow run nf-core/seqsubmit \
 
 - **Single-contig assemblies**: Assemblies that consist of only one contig cannot be uploaded through this pipeline. ENA classifies these as "chromosomal assemblies", which follow a different submission procedure with different metadata requirements. If you have a single-contig assembly to submit, please contact [ENA support](https://www.ebi.ac.uk/ena/browser/support) for guidance.
 
+- **Metatranscriptome assemblies breaking ENA sequence rules**: [ENA requires](https://ena-docs.readthedocs.io/en/latest/submit/assembly/metatranscriptome.html) every sequence of a metatranscriptome assembly to be at least 200 bp long, contain less than 10% Ns, have no runs of more than 15 Ns and not start or end with N. The pipeline does not modify assemblies: if any sequence breaks these rules, the whole assembly is skipped and reported in `invalid_fastas.tsv`, with the failing sequences listed in `fasta_validation/<sample>.error.log`. Remove or fix these sequences and run the pipeline again.
+
 - **Coverage calculation for co-assemblies mixing single-end and paired-end runs**: Coverage cannot be calculated for a co-assembly where some runs are single-end and others paired-end: all runs in `fastq_1`/`fastq_2` must be of the same type. Such co-assemblies can still be submitted if `coverage` is provided in the samplesheet.
 
 - **Coverage calculation from long reads**: `coverage` calculation via CoverM has only been tested and validated with short reads (e.g. Illumina). It has not been tested with long reads (PacBio, Nanopore). Exercise caution when processing data generated from long reads, as issues may occur.

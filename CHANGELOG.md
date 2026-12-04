@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- Resolved https://github.com/nf-core/seqsubmit/issues/130: metatranscriptome assemblies (`assembly_type: metatranscriptome`) are now submitted with the Webin-CLI `transcriptome` context instead of `genome`
+  - The Webin-CLI context is now stored per sample in `meta.submission_context` (set after reading the samplesheet: `reads` for reads, `genome` for MAGs/bins and metagenome assemblies, `transcriptome` for metatranscriptome assemblies); `ENA_WEBIN_CLI_WRAPPER` no longer takes a `webincli_context` input
+  - Added `VALIDATE_METATRANSCRIPTOME_FASTA` to `FASTA_VALIDATION`: metatranscriptome assemblies are checked against ENA transcriptome sequence rules (>= 200 bp, < 10% N, no runs of > 15 Ns, no terminal Ns); assemblies with failing sequences are not submitted and are reported in `invalid_fastas.tsv` and `fasta_validation/<sample>.error.log`
+
 - [#126](https://github.com/nf-core/seqsubmit/pull/126)
   - Resolved https://github.com/nf-core/seqsubmit/issues/115 by changing format of file given to MultiQC as input
 

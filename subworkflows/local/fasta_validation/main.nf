@@ -1,5 +1,7 @@
 //
-// Subworkflow that validates input FASTA and filters out files with less than 2 contigs
+// Subworkflow that validates input FASTA and filters out files with less than 2 contigs.
+// Metatranscriptome assemblies (meta.assembly_type == 'metatranscriptome') are also checked against
+// ENA transcriptome sequence rules: >= 200 bp, < 10% N, no runs of > 15 Ns, no terminal Ns.
 //
 
 /*
@@ -8,7 +10,8 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { FALINT } from '../../../modules/nf-core/falint/main'
+include { FALINT                           } from '../../../modules/nf-core/falint/main'
+include { VALIDATE_METATRANSCRIPTOME_FASTA } from '../../../modules/local/validate_metatranscriptome_fasta/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,10 +37,29 @@ workflow FASTA_VALIDATION {
         fasta_split.valid
     )
 
-    valid_fastas = input_fasta.join(FALINT.out.success_log)
+    falint_passed = input_fasta.join(FALINT.out.success_log)
         .map { meta, fasta, _log ->
             [meta, fasta]
         }
+        .branch { meta, _fasta ->
+            metatranscriptome: meta.assembly_type == 'metatranscriptome'
+            other: true
+        }
+
+    // --------- Check metatranscriptome sequences against ENA transcriptome rules
+    // https://ena-docs.readthedocs.io/en/latest/submit/assembly/metatranscriptome.html
+    VALIDATE_METATRANSCRIPTOME_FASTA (
+        falint_passed.metatranscriptome
+    )
+
+    valid_fastas = falint_passed.other
+        .mix(
+            falint_passed.metatranscriptome
+                .join(VALIDATE_METATRANSCRIPTOME_FASTA.out.success_log)
+                .map { meta, fasta, _log ->
+                    [meta, fasta]
+                }
+        )
 
     // Report failed
     invalid_fastas = fasta_split.valid
@@ -54,8 +76,15 @@ workflow FASTA_VALIDATION {
         "${meta.id}\t${fasta}\tfalint_failed"
     }
 
+    metatranscriptome_report = falint_passed.metatranscriptome
+        .join(VALIDATE_METATRANSCRIPTOME_FASTA.out.error_log)
+        .map { meta, fasta, _log ->
+            "${meta.id}\t${fasta}\tmetatranscriptome_rules_failed"
+        }
+
     shorter_than_one_contig_fastas_report
         .mix(falint_report)
+        .mix(metatranscriptome_report)
         .collectFile(
             name: "${params.outdir}/${params.mode}/invalid_fastas.tsv",
             newLine: true,

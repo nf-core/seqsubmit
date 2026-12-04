@@ -116,6 +116,15 @@ workflow PIPELINE_INITIALISATION {
             .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input_reads.json"))
     }
 
+    // Add the Webin-CLI submission context to meta of every samplesheet row:
+    // reads -> 'reads', MAGs/bins -> 'genome',
+    // assemblies -> from assembly_type: 'metatranscriptome' -> 'transcriptome', 'metagenome' -> 'genome'
+    ch_samplesheet = ch_samplesheet
+        .map { row ->
+            def meta = row[0]
+            [ meta + [submission_context: getSubmissionContext(mode, meta.assembly_type)] ] + row.drop(1)
+        }
+
     // check submission study and metadata presence/absence for REGISTER STUDY
     if (!submission_study && !study_metadata) {
         error("Either --submission_study or --study_metadata must be provided")
@@ -191,6 +200,22 @@ def validateInputSamplesheet(input) {
 
     return [ metas[0], fastqs ]
 }
+
+//
+// Webin-CLI submission context for a samplesheet row, stored as meta.submission_context
+// https://ena-docs.readthedocs.io/en/latest/submit/general-guide/webin-cli.html
+//
+def getSubmissionContext(mode, assembly_type) {
+    if (mode == 'reads') {
+        return 'reads'
+    }
+    if (mode == 'metagenomic_assemblies' && assembly_type == 'metatranscriptome') {
+        return 'transcriptome'  // https://ena-docs.readthedocs.io/en/latest/submit/assembly/metatranscriptome.html
+    }
+    // metagenome assemblies, MAGs and bins
+    return 'genome'
+}
+
 //
 // Calculate co-assembly coverage from a `coverm contig --methods mean length` table.
 // Rows are contigs; each read set contributes one `<name> Mean` and one `<name> Length` column.

@@ -3,6 +3,9 @@ name: "fasta_validation"
 description: |
   Validates input FASTA files and filters out those with fewer than 2 contigs.
   Passes valid files through falint for format checking; emits only well-formed FASTAs.
+  Metatranscriptome assemblies (meta.assembly_type == 'metatranscriptome') are also checked against
+  ENA transcriptome sequence rules (>= 200 bp, < 10% N, no runs of > 15 Ns, no terminal Ns);
+  assemblies with any failing sequence are not emitted.
 keywords:
   - fasta
   - validation
@@ -10,6 +13,7 @@ keywords:
   - contigs
 components:
   - falint
+  - validate_metatranscriptome_fasta
 input:
   - input_fasta:
       type: file

@@ -1,0 +1,86 @@
+nextflow_process {
+
+    name "Test Process VALIDATE_METATRANSCRIPTOME_FASTA"
+    script "../main.nf"
+    process "VALIDATE_METATRANSCRIPTOME_FASTA"
+
+    tag "modules"
+    tag "validate_metatranscriptome_fasta"
+
+    test("valid metatranscriptome - gzipped") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'valid', assembly_type:'metatranscriptome' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.success_log.size() == 1 },
+                { assert process.out.error_log.size() == 0 },
+                { assert snapshot(process.out.success_log).match() }
+            )
+        }
+
+    }
+
+    test("invalid metatranscriptome - one sequence per rule") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'invalid', assembly_type:'metatranscriptome' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_invalid.fa", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.success_log.size() == 0 },
+                { assert process.out.error_log.size() == 1 },
+                {
+                    def rules = path(process.out.error_log[0][1]).readLines().drop(1).collect { line -> line.tokenize('\t')[0..1].join(':') }
+                    assert rules == ['short:too_short', 'nperc:too_many_n', 'nrun:long_n_run', 'term_start:terminal_n', 'term_end:terminal_n']
+                },
+                { assert snapshot(process.out.error_log).match() }
+            )
+        }
+
+    }
+
+    test("valid metatranscriptome - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'valid', assembly_type:'metatranscriptome' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out.success_log).match() }
+            )
+        }
+
+    }
+
+}

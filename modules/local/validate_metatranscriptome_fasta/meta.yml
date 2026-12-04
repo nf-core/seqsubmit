@@ -1,0 +1,79 @@
+name: validate_metatranscriptome_fasta
+description: |
+  Validate a metatranscriptome assembly FASTA against the ENA sequence rules for transcriptome assemblies:
+  no sequence shorter than 200 bp, less than 10% N per sequence, no runs of more than 15 Ns and no terminal Ns.
+  The FASTA is not modified. If any sequence fails, an error log is emitted instead of a success log.
+keywords:
+  - fasta
+  - validation
+  - metatranscriptome
+  - transcriptome
+  - ena
+  - submission
+tools:
+  - validate_metatranscriptome_fasta:
+      description: |
+        Script that checks every sequence of a FASTA file against the ENA metatranscriptome assembly rules
+        (https://ena-docs.readthedocs.io/en/latest/submit/assembly/metatranscriptome.html).
+        Thresholds can be changed with `--min-length`, `--max-n-percent` and `--max-n-run` via `ext.args`.
+      licence: ["MIT"]
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information.
+          e.g. `[ id:'sample1', assembly_type:'metatranscriptome' ]`
+    - fasta:
+        type: file
+        description: Metatranscriptome assembly FASTA file (optionally gzipped)
+        pattern: "*.{fa,fasta,fna,fa.gz,fasta.gz,fna.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+
+output:
+  success_log:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.success.log":
+          type: file
+          description: Written when all sequences pass the ENA metatranscriptome rules
+          pattern: "*.success.log"
+  error_log:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.error.log":
+          type: file
+          description: |
+            TSV (sequence_id, rule, detail) with one line per failed rule per sequence.
+            Rules: too_short, too_many_n, long_n_run, terminal_n.
+          pattern: "*.error.log"
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python --version 2>&1 | sed "s/Python //g":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python --version 2>&1 | sed "s/Python //g":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@KateSakharova"
+maintainers:
+  - "@KateSakharova"

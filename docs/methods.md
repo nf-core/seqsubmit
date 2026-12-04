@@ -19,6 +19,8 @@ The `ASSEMBLYSUBMIT` workflow:
 
 Assembly FASTA files are validated with `fa-lint` before downstream processing. Each file is checked for FASTA format validity and contig count. A genome must contain at least two contigs to pass validation, which is an ENA requirement for contig-level submissions.
 
+Metatranscriptome assemblies (`assembly_type: metatranscriptome`) are additionally checked against the [ENA sequence rules for transcriptome assemblies](https://ena-docs.readthedocs.io/en/latest/submit/assembly/metatranscriptome.html): every sequence must be at least 200 bp long, contain less than 10% Ns, have no runs of more than 15 Ns and must not start or end with N. The FASTA is not modified: if any sequence breaks a rule, the whole assembly is excluded from submission and listed in `invalid_fastas.tsv` with the reason `metatranscriptome_rules_failed`. The failing sequences and rules are written to `fasta_validation/<id>.error.log`.
+
 Only assemblies with successful validation are forwarded to coverage estimation, metadata/manifest generation and submission.
 
 ### Coverage calculation
