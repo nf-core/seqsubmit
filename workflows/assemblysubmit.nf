@@ -16,6 +16,8 @@ include { FIND_CONCATENATE as CONCAT_ACCESSIONS } from '../modules/nf-core/find/
 
 include { FASTA_VALIDATION                      } from '../subworkflows/local/fasta_validation/main'
 include { calculateCoassemblyCoverage           } from '../subworkflows/local/utils_nfcore_seqsubmit_pipeline'
+include { formatAssemblyAccessions             } from '../subworkflows/local/utils_nfcore_seqsubmit_pipeline'
+include { splitAccessions                      } from '../subworkflows/local/utils_nfcore_seqsubmit_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,31 +45,26 @@ workflow ASSEMBLYSUBMIT {
     // --------- Create assembly channel with proper metadata structure
     assembly_fasta = ch_samplesheet
         .map { meta, fasta, _reads_1, reads_2 ->
-            // support semicolon-separated values for co-assemblies (e.g. ERR000001;ERR000002)
-            def run_accessions = meta.run_accession.split(';')?.toList()?.unique() ?: []
-            def new_meta = meta + [
-                single_end: !reads_2,
-                run_accession: run_accessions.size() == 1 ? run_accessions[0] : run_accessions
-            ]
-            [new_meta, fasta]
+            [formatAssemblyAccessions(meta, reads_2), fasta]
         }
 
     // --------- Create reads channel with proper metadata structure
     reads_fastq = ch_samplesheet
         .filter { row -> row[2] && row[2] != "" } // Check if fastq_1 exists and is not empty
         .map { meta, _fasta, reads_1, reads_2 ->
-            // support semicolon-separated values for co-assemblies (e.g. ERR000001;ERR000002)
-            def run_accessions = meta.run_accession.split(';')?.toList()?.unique() ?: []
-            def new_meta = meta + [
-                single_end: !reads_2,
-                run_accession: run_accessions.size() == 1 ? run_accessions[0] : run_accessions
-            ]
+            def new_meta = formatAssemblyAccessions(meta, reads_2)
+            def run_accessions = splitAccessions(meta.run_accession)
 
             def fastq1_list = reads_1.toString().split(';').toList()
             def fastq2_list = reads_2 ? reads_2.toString().split(';').toList() : []
 
-            // Validation: Check that number of read files matches number of accessions
-            if (run_accessions.size() > 1) {
+            // Validation: Check that number of read files matches number of accessions.
+            // A sample can have several runs, so for sample accessions only R1 and R2 lists are compared.
+            if (!run_accessions) {
+                if (fastq2_list && fastq2_list.size() != fastq1_list.size()) {
+                    error "Sample ${new_meta.id}: Number of reverse read files (${fastq2_list.size()}) does not match number of forward read files (${fastq1_list.size()}). Coverage cannot be calculated for co-assemblies mixing single-end and paired-end runs: provide 'coverage' in the samplesheet instead"
+                }
+            } else if (run_accessions.size() > 1) {
                 if (fastq1_list.size() != run_accessions.size()) {
                     error "Sample ${new_meta.id}: Number of forward read files (${fastq1_list.size()}) does not match number of run accessions (${run_accessions.size()})"
                 }
@@ -161,11 +158,11 @@ workflow ASSEMBLYSUBMIT {
         assemblies_with_coverage
     )
 
-    // For co-assemblies (multiple run accessions), register a virtual ENA sample and fill Sample column.
-    // Rows with a single run accession bypass this step unchanged.
+    // For co-assemblies (multiple run or sample accessions), register a virtual ENA sample and fill Sample column.
+    // Rows with a single run or sample accession bypass this step unchanged.
     assembly_metadata_by_type = CREATE_ASSEMBLY_METADATA_CSV.out.csv
         .branch { meta, _csv ->
-            coassembly: meta.run_accession instanceof List && meta.run_accession.size() > 1
+            coassembly: [meta.run_accession, meta.sample_accession].any { accessions -> accessions instanceof List && accessions.size() > 1 }
             individual_assembly: true
         }
 

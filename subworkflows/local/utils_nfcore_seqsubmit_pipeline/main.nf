@@ -192,6 +192,32 @@ def validateInputSamplesheet(input) {
     return [ metas[0], fastqs ]
 }
 //
+// Split semicolon-separated accessions of co-assemblies (e.g. ERR000001;ERR000002) into a list
+//
+def splitAccessions(value) {
+    return value ? value.toString().split(';')*.trim().findAll().unique() : []
+}
+
+//
+// Add accessions of an assembly samplesheet row to meta. Assemblies are linked to ENA either
+// by runs or, when reads are not submitted as runs, by samples. A single accession is kept
+// as a string and several accessions (co-assembly) as a list.
+//
+def formatAssemblyAccessions(meta, reads_2) {
+    def run_accessions = splitAccessions(meta.run_accession)
+    def sample_accessions = splitAccessions(meta.sample_accession)
+    if (run_accessions && sample_accessions) {
+        error("Please check input samplesheet -> Provide either 'run_accession' or 'sample_accession', not both: ${meta.id}")
+    }
+    return meta + [
+        single_end: !reads_2,
+        run_accession: run_accessions.size() == 1 ? run_accessions[0] : run_accessions,
+        sample_accession: sample_accessions.size() == 1 ? sample_accessions[0] : sample_accessions,
+        platform: splitAccessions(meta.platform).join(',')
+    ]
+}
+
+//
 // Calculate co-assembly coverage from a `coverm contig --methods mean length` table.
 // Rows are contigs; each read set contributes one `<name> Mean` and one `<name> Length` column.
 // Per-contig depth is the sum of the `Mean` columns (reads from all runs were pooled for the

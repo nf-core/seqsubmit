@@ -79,6 +79,8 @@ coassembly_1,data/contigs_3.fasta.gz,data/run1_R1.fastq.gz;data/run2_R1.fastq.gz
 
 Co-assemblies are supported: list all source runs in `run_accession` and their read files in `fastq_1`/`fastq_2`, separated by semicolons.
 
+If the raw reads are not submitted to ENA, link the assembly to its ENA sample(s) with `sample_accession` and `platform` instead of `run_accession`.
+
 See the [`metagenomic_assemblies` mode section](docs/usage.md#samplesheet-input-1) of the usage documentation for more details.
 
 ### `mags` and `bins` modes

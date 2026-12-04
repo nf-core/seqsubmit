@@ -1,0 +1,3 @@
+Runs,Coverage,Assembler,Version,Filepath,Sample,Library,Platform
+"",10.0,MEGAHIT,1.2.9,contigs1.fasta.gz,"SAMN04359860,SAMN04359876",metagenome,"Illumina HiSeq 2500"
+"",12.0,MEGAHIT,1.2.9,contigs2.fasta.gz,"SAMN03025509",metagenome,"Illumina HiSeq 2500"

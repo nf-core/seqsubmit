@@ -1,0 +1,66 @@
+nextflow_function {
+
+    name "Test formatAssemblyAccessions"
+    script "../main.nf"
+    function "formatAssemblyAccessions"
+    tag "functions"
+    tag "formatAssemblyAccessions"
+    tag "mode_assembly"
+
+    test("Single run accession - kept as a string") {
+
+        when {
+            function {
+                """
+                input[0] = [ id: 'test', run_accession: 'ERR000001', sample_accession: null, platform: null ]
+                input[1] = 'reads_2.fq.gz'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [ id: 'test', run_accession: 'ERR000001', sample_accession: [], platform: '', single_end: false ] }
+            )
+        }
+    }
+
+    test("Co-assembly of samples - deduplicated list, platforms comma-separated") {
+
+        when {
+            function {
+                """
+                input[0] = [ id: 'test', run_accession: '', sample_accession: 'SAMEA00000001;SAMEA00000002;SAMEA00000001', platform: 'Illumina HiSeq 2500;Illumina NovaSeq 6000' ]
+                input[1] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [ id: 'test', run_accession: [], sample_accession: ['SAMEA00000001', 'SAMEA00000002'], platform: 'Illumina HiSeq 2500,Illumina NovaSeq 6000', single_end: true ] }
+            )
+        }
+    }
+
+    test("Both run and sample accessions - fails with a clear error") {
+
+        when {
+            function {
+                """
+                input[0] = [ id: 'test', run_accession: 'ERR000001', sample_accession: 'SAMEA00000001', platform: 'Illumina HiSeq 2500' ]
+                input[1] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert function.stdout.any { it.contains("either 'run_accession' or 'sample_accession', not both") } }
+            )
+        }
+    }
+}
