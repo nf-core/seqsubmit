@@ -8,10 +8,10 @@ process ENA_WEBIN_CLI_WRAPPER {
 
     conda "${moduleDir}/environment.yml"
 
-    // ena-webin-cli 9.0.3 + mgnify-pipelines-toolkit 1.5.5
+    // ena-webin-cli 11.0.0 + mgnify-pipelines-toolkit 1.5.8
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'oras://community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:58f85570e2d736cd':
-        'community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:2521e265e342b4ec' }"
+        'oras://community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:9e38489dc2771f87':
+        'community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:ea4206c128471363' }"
     stageInMode 'copy'
 
     input:
@@ -35,6 +35,10 @@ process ENA_WEBIN_CLI_WRAPPER {
     def test_flag          = test_upload     ? "--test" : ""
 
     """
+    # webin-cli >= 11 prints logback status messages to stdout (duplicate logback.xml on its classpath),
+    # which pollutes `ena-webin-cli -version` in the versions topic and breaks the MultiQC versions YAML
+    export JAVA_TOOL_OPTIONS="-Dlogback.statusListenerClass=ch.qos.logback.core.status.NopStatusListener"
+
     webin_cli_handler \\
       -m ${manifest} \\
       -o ${prefix}_accessions.tsv \\
