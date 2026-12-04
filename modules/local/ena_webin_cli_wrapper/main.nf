@@ -18,7 +18,6 @@ process ENA_WEBIN_CLI_WRAPPER {
     tuple val(meta), path(submission_item), path(manifest)
     val test_upload
     val webincli_mode
-    val webincli_context
 
     output:
     tuple val(meta), path("*_accessions.tsv"),     emit: accessions,    optional: true // there is no file in mode=validate
@@ -33,17 +32,15 @@ process ENA_WEBIN_CLI_WRAPPER {
     def args               = task.ext.args   ?: ""
     def prefix             = task.ext.prefix ?: "${meta.id}"
     def test_flag          = test_upload     ? "--test" : ""
-    // Per-sample assembly type overrides the context given to the module:
-    // metatranscriptome assemblies are submitted with the 'transcriptome' context, metagenome assemblies with 'genome'
-    // https://ena-docs.readthedocs.io/en/latest/submit/assembly/metatranscriptome.html
-    def assembly_type_contexts = [metagenome: 'genome', metatranscriptome: 'transcriptome']
-    def context            = assembly_type_contexts[meta.assembly_type] ?: webincli_context
+    if (!meta.submission_context) {
+        error("ENA_WEBIN_CLI_WRAPPER: meta.submission_context (Webin-CLI context, e.g. 'genome', 'transcriptome' or 'reads') is not set for '${meta.id}'")
+    }
 
     """
     webin_cli_handler \\
       -m ${manifest} \\
       -o ${prefix}_accessions.tsv \\
-      -c ${context} \\
+      -c ${meta.submission_context} \\
       --mode ${webincli_mode} \\
       ${test_flag} \\
       ${args}

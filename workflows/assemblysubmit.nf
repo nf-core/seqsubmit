@@ -219,8 +219,7 @@ workflow ASSEMBLYSUBMIT {
     SUBMIT (
         assemblies_with_coverage.join(GENERATE_ASSEMBLY_MANIFEST.out.manifest),
         test_upload,
-        webincli_mode,
-        "genome"
+        webincli_mode
     )
 
     // Concatenate accessions into single file to publish

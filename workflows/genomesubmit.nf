@@ -304,8 +304,7 @@ workflow GENOMESUBMIT {
     SUBMIT (
         ch_combined,
         test_upload,
-        webincli_mode,
-        "genome"
+        webincli_mode
     )
 
     // Concatenate accessions into single file to publish
