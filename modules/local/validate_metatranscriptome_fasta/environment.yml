@@ -1,0 +1,7 @@
+name: validate_metatranscriptome_fasta
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.12.12

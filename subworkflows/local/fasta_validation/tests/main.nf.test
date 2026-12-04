@@ -1,0 +1,142 @@
+nextflow_workflow {
+
+    name "Test Subworkflow FASTA_VALIDATION"
+    script "../main.nf"
+    workflow "FASTA_VALIDATION"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "subworkflows/fasta_validation"
+    tag "falint"
+    tag "validate_metatranscriptome_fasta"
+
+    test("assemblies - all validation outcomes") {
+
+        // valid_metagenome            - multi-contig assembly                            -> valid
+        // one_contig                  - single contig                                    -> less_than_1_contig
+        // falint_invalid              - invalid sequence characters                      -> falint_failed
+        // valid_metatranscriptome     - passes ENA transcriptome rules                   -> valid
+        // invalid_metatranscriptome   - breaks every ENA transcriptome rule              -> metatranscriptome_rules_failed
+        // short_seqs_metagenome       - same FASTA, but metagenome: rules not applied    -> valid
+        // short_seqs_no_assembly_type - same FASTA, no assembly_type (e.g. MAGs/bins)    -> valid
+
+        when {
+            params {
+                mode = 'metagenomic_assemblies'
+            }
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'valid_metagenome', assembly_type:'metagenome' ],
+                        file(params.pipelines_testdata_base_path + 'test_data/assembly/contigs.fasta.gz', checkIfExists: true)
+                    ],
+                    [
+                        [ id:'one_contig', assembly_type:'metagenome' ],
+                        file(params.pipelines_testdata_base_path + 'test_data/bins/one_contig.fasta.gz', checkIfExists: true)
+                    ],
+                    [
+                        [ id:'falint_invalid', assembly_type:'metagenome' ],
+                        file("${moduleDir}/tests/fixtures/falint_invalid.fa", checkIfExists: true)
+                    ],
+                    [
+                        [ id:'valid_metatranscriptome', assembly_type:'metatranscriptome' ],
+                        file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true)
+                    ],
+                    [
+                        [ id:'invalid_metatranscriptome', assembly_type:'metatranscriptome' ],
+                        file("${moduleDir}/tests/fixtures/metatranscriptome_invalid.fa", checkIfExists: true)
+                    ],
+                    [
+                        [ id:'short_seqs_metagenome', assembly_type:'metagenome' ],
+                        file("${moduleDir}/tests/fixtures/metatranscriptome_invalid.fa", checkIfExists: true)
+                    ],
+                    [
+                        [ id:'short_seqs_no_assembly_type' ],
+                        file("${moduleDir}/tests/fixtures/metatranscriptome_invalid.fa", checkIfExists: true)
+                    ]
+                )
+                """
+            }
+        }
+
+        then {
+            def report = path("${params.outdir}/metagenomic_assemblies/invalid_fastas.tsv")
+            def metat_error_log = path("${params.outdir}/metagenomic_assemblies/fasta_validation/invalid_metatranscriptome.error.log")
+            assert workflow.success
+            assertAll(
+                {
+                    assert workflow.out.valid_fastas.collect { meta, _fasta -> meta.id }.sort() ==
+                        ['short_seqs_metagenome', 'short_seqs_no_assembly_type', 'valid_metagenome', 'valid_metatranscriptome']
+                },
+                { assert report.exists() },
+                { assert report.readLines()[0] == 'sample\tfasta\treason' },
+                {
+                    // fasta column holds work directory paths, so compare sample and reason only
+                    def failed = report.readLines().drop(1).findAll { line -> line.trim() }
+                        .collect { line -> def cols = line.tokenize('\t'); "${cols[0]}\t${cols[2]}".toString() }
+                        .sort()
+                    assert failed == [
+                        'falint_invalid\tfalint_failed',
+                        'invalid_metatranscriptome\tmetatranscriptome_rules_failed',
+                        'one_contig\tless_than_1_contig'
+                    ]
+                },
+                { assert metat_error_log.exists() },
+                {
+                    def rules = metat_error_log.readLines().drop(1).collect { line -> line.tokenize('\t')[0..1].join(':') }
+                    assert rules == ['short:too_short', 'nperc:too_many_n', 'nrun:long_n_run', 'term_start:terminal_n', 'term_end:terminal_n']
+                },
+                // only failed metatranscriptome assemblies get a published error log
+                { assert !path("${params.outdir}/metagenomic_assemblies/fasta_validation/valid_metatranscriptome.error.log").exists() }
+            )
+        }
+
+    }
+
+    test("assemblies - all validation outcomes - stub") {
+
+        // In -stub mode fa-lint and the metatranscriptome check always pass:
+        // only the contig count filter (done in the subworkflow itself) removes assemblies.
+
+        options "-stub"
+
+        when {
+            params {
+                mode = 'metagenomic_assemblies'
+            }
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'valid_metagenome', assembly_type:'metagenome' ],
+                        file(params.pipelines_testdata_base_path + 'test_data/assembly/contigs.fasta.gz', checkIfExists: true)
+                    ],
+                    [
+                        [ id:'one_contig', assembly_type:'metagenome' ],
+                        file(params.pipelines_testdata_base_path + 'test_data/bins/one_contig.fasta.gz', checkIfExists: true)
+                    ],
+                    [
+                        [ id:'invalid_metatranscriptome', assembly_type:'metatranscriptome' ],
+                        file("${moduleDir}/tests/fixtures/metatranscriptome_invalid.fa", checkIfExists: true)
+                    ]
+                )
+                """
+            }
+        }
+
+        then {
+            def report = path("${params.outdir}/metagenomic_assemblies/invalid_fastas.tsv")
+            assert workflow.success
+            assertAll(
+                {
+                    assert workflow.out.valid_fastas.collect { meta, _fasta -> meta.id }.sort() ==
+                        ['invalid_metatranscriptome', 'valid_metagenome']
+                },
+                { assert report.readLines().drop(1).findAll { line -> line.trim() }.collect { line -> line.tokenize('\t')[0] } == ['one_contig'] }
+            )
+        }
+
+    }
+
+}

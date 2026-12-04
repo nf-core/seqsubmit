@@ -1,0 +1,11 @@
+STUDY	PRJEB47694
+SAMPLE	SAMEA10220437
+ASSEMBLYNAME	mag_test_bin_lachnospira_eligens
+ASSEMBLY_TYPE	Metagenome-Assembled Genome (MAG)
+COVERAGE	32.07
+PROGRAM	spades_v3.15.5
+PLATFORM	Illumina NovaSeq 6000
+MOLECULETYPE	genomic DNA
+DESCRIPTION	Test MAG for nf-core/seqsubmit module test
+FASTA	bin_lachnospira_eligens.fa.gz
+TPA	true
