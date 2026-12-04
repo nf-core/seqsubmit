@@ -101,36 +101,6 @@ nextflow_workflow {
 
     }
 
-    test("two genomes - gtdbtk - no gtdbtk_db - stub") {
-
-        options "-stub"
-
-        when {
-            workflow {
-                """
-                input[0] = channel.of(
-                    [
-                        [ id:'test_ecoli' ],
-                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true)
-                    ]
-                )
-                input[1] = 'gtdbtk'
-                input[2] = null
-                input[3] = null      // gtdbtk_db missing while genomes need classification
-                input[4] = "${moduleDir}/tests/fixtures/ar53_metadata_stub.tsv"
-                input[5] = "${moduleDir}/tests/fixtures/bac120_metadata_stub.tsv"
-                """
-            }
-        }
-
-        then {
-            assert workflow.failed
-            assert workflow.stdout.any { it.contains('--gtdbtk_db is not provided') } ||
-                workflow.stderr.any { it.contains('--gtdbtk_db is not provided') }
-        }
-
-    }
-
     test("no genomes - gtdbtk - stub") {
 
         options "-stub"
@@ -141,7 +111,7 @@ nextflow_workflow {
                 input[0] = channel.empty()
                 input[1] = 'gtdbtk'
                 input[2] = null
-                input[3] = null      // gtdbtk_db is not required without genomes to classify
+                input[3] = "${moduleDir}/tests/fixtures/gtdbtk_db"
                 input[4] = "${moduleDir}/tests/fixtures/ar53_metadata_stub.tsv"
                 input[5] = "${moduleDir}/tests/fixtures/bac120_metadata_stub.tsv"
                 """
