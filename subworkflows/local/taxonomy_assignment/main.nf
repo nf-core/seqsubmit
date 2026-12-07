@@ -88,7 +88,8 @@ workflow TAXONOMY_ASSIGNMENT {
 
         // Link GTDB-Tk genome IDs (file name without extension) back to meta.
         // Genomes that GTDB-Tk could not classify (e.g. eukaryotes or genomes without marker genes)
-        // are missing from the table. In -stub mode the table is empty, so the lineage is null.
+        // are either missing from the table or reported as 'Unclassified' - parseMajorityVoteTable
+        // drops both, so they end up with a null lineage. In -stub mode the table is empty, so the lineage is null.
         ch_lineage = RENAME_FASTA_FOR_CATPACK.out.renamed_fasta
             .combine(ch_gtdbtk_lineages)
             .map { meta, fasta, lineages ->
@@ -143,6 +144,8 @@ workflow TAXONOMY_ASSIGNMENT {
 //
 // Read gtdb_to_ncbi_majority_vote.py output into a [ genome_id: ncbi_lineage ] map.
 // Columns are found by header name: 'Genome ID' and 'Majority vote NCBI classification'.
+// Genomes without a usable classification (empty, 'Unclassified', 'Unclassified Bacteria', ...)
+// are left out of the map, so they are treated the same as genomes missing from the table.
 //
 def parseMajorityVoteTable(tsv) {
     def lines = tsv.readLines().findAll { line -> line.trim() }
@@ -156,7 +159,16 @@ def parseMajorityVoteTable(tsv) {
         error("Unexpected header in GTDB-Tk majority vote table ${tsv.name}: ${lines[0]}")
     }
     return lines.drop(1).collectEntries { line ->
-        def fields = line.split('\t', -1)
-        [ (fields[id_index].trim()): fields[ncbi_index].trim() ]
+        def fields  = line.split('\t', -1)
+        def lineage = fields.size() > ncbi_index ? fields[ncbi_index].trim() : ''
+        isUnclassifiedLineage(lineage) ? [:] : [ (fields[id_index].trim()): lineage ]
     }
+}
+
+//
+// True if a GTDB-Tk / majority vote lineage carries no taxonomy (empty, 'N/A' or starting with 'Unclassified').
+//
+def isUnclassifiedLineage(lineage) {
+    def value = lineage?.trim()
+    return !value || value.equalsIgnoreCase('N/A') || value.toLowerCase().startsWith('unclassified')
 }

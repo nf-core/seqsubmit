@@ -65,7 +65,8 @@ output:
         Channel containing the assigned NCBI lineage per genome.
         CAT_pack gives a lineage of NCBI taxids separated by ';' (e.g. 1;131567;2;...),
         GTDB-Tk gives NCBI names with rank prefixes (e.g. d__Bacteria;p__Pseudomonadota;...).
-        The lineage is null in -stub mode. With GTDB-Tk, the run fails if a genome could not be classified.
+        The lineage is null in -stub mode. With GTDB-Tk, the run fails if a genome could not be classified
+        (missing from the majority vote table or reported as "Unclassified").
         Structure: [ val(meta), val(NCBI_lineage) ]
 authors:
   - "@KateSakharova"
