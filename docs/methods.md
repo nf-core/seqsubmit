@@ -72,7 +72,7 @@ Genome coverage values from `coverm genome` output TSV are parsed and merged int
 
 If `NCBI_lineage` is already present in the input samplesheet, the value is retained. If it is missing, the workflow runs taxonomy classification in the `TAXONOMY_ASSIGNMENT` subworkflow with the tool selected by `--taxonomy_tool`: `catpack` (default) or `gtdbtk`.
 
-Before classification, input FASTA files are decompressed and normalized to a `.fasta` suffix by `RENAME_FASTA_FOR_CATPACK`.
+Before classification, input FASTA files are decompressed and normalized to a `.fasta` suffix by `STANDARDISE_FASTA_EXTENSION`.
 
 #### CAT_pack (default)
 

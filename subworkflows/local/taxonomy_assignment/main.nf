@@ -8,7 +8,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { RENAME_FASTA_FOR_CATPACK      } from '../../../modules/local/rename_fasta_for_catpack'
+include { STANDARDISE_FASTA_EXTENSION   } from '../../../modules/local/standardise_fasta_extension/main'
 
 include { GTDBTK_CLASSIFYWF             } from '../../../modules/nf-core/gtdbtk/classifywf/main'
 include { GTDBTK_GTDBTONCBIMAJORITYVOTE } from '../../../modules/nf-core/gtdbtk/gtdbtoncbimajorityvote/main'
@@ -36,14 +36,14 @@ workflow TAXONOMY_ASSIGNMENT {
 
     // Change extension for all files requiring taxonomy to .fasta (and decompress them):
     // CAT_pack requires the bin suffix as input, GTDB-Tk requires a single --extension for all genomes
-    RENAME_FASTA_FOR_CATPACK ( ch_fasta )
+    STANDARDISE_FASTA_EXTENSION ( ch_fasta )
 
     def ch_lineage
     if (taxonomy_tool == 'gtdbtk') {
 
         // All genomes are classified in one GTDB-Tk job.
         // GTDB-Tk names genomes by file name without extension, so file names must be unique.
-        def ch_gtdbtk_input = RENAME_FASTA_FOR_CATPACK.out.renamed_fasta
+        def ch_gtdbtk_input = STANDARDISE_FASTA_EXTENSION.out.renamed_fasta
             .map { _meta, fasta -> fasta }
             .collect()
             .map { fastas ->
@@ -90,7 +90,7 @@ workflow TAXONOMY_ASSIGNMENT {
         // Genomes that GTDB-Tk could not classify (e.g. eukaryotes or genomes without marker genes)
         // are either missing from the table or reported as 'Unclassified' - parseMajorityVoteTable
         // drops both, so they end up with a null lineage. In -stub mode the table is empty, so the lineage is null.
-        ch_lineage = RENAME_FASTA_FOR_CATPACK.out.renamed_fasta
+        ch_lineage = STANDARDISE_FASTA_EXTENSION.out.renamed_fasta
             .combine(ch_gtdbtk_lineages)
             .map { meta, fasta, lineages ->
                 def genome_id = fasta.baseName
@@ -114,7 +114,7 @@ workflow TAXONOMY_ASSIGNMENT {
             : channel.of( [['id': 'CAT_DB_id'], cat_db_download_id] )
 
         FASTA_CLASSIFY_CATPACK (
-            RENAME_FASTA_FOR_CATPACK.out.renamed_fasta,  // ch_bins
+            STANDARDISE_FASTA_EXTENSION.out.renamed_fasta,  // ch_bins
             channel.empty(),                             // ch_contigs - empty because we classify bins, not contigs
             cat_db_input,
             cat_db_id_input,

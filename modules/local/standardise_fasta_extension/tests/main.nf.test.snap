@@ -1,5 +1,5 @@
 {
-    "RENAME_FASTA_FOR_CATPACK - uncompressed fasta": {
+    "STANDARDISE_FASTA_EXTENSION - uncompressed fasta": {
         "content": [
             {
                 "0": [
@@ -12,7 +12,7 @@
                 ],
                 "1": [
                     [
-                        "RENAME_FASTA_FOR_CATPACK",
+                        "STANDARDISE_FASTA_EXTENSION",
                         "bash",
                         "5.2.37(1)-release"
                     ]
@@ -33,7 +33,7 @@
             "nextflow": "26.04.0"
         }
     },
-    "RENAME_FASTA_FOR_CATPACK - compressed fasta": {
+    "STANDARDISE_FASTA_EXTENSION - compressed fasta": {
         "content": [
             {
                 "0": [
@@ -46,7 +46,7 @@
                 ],
                 "1": [
                     [
-                        "RENAME_FASTA_FOR_CATPACK",
+                        "STANDARDISE_FASTA_EXTENSION",
                         "bash",
                         "5.2.37(1)-release"
                     ]

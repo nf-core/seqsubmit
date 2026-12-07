@@ -1,4 +1,4 @@
-process RENAME_FASTA_FOR_CATPACK {
+process STANDARDISE_FASTA_EXTENSION {
     tag "${meta.id}"
 
     conda "${moduleDir}/environment.yml"

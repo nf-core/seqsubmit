@@ -17,7 +17,7 @@ keywords:
   - MAGs
   - bins
 components:
-  - rename_fasta_for_catpack
+  - standardise_fasta_extension
   - fasta_classify_catpack
   - gtdbtk/classifywf
   - gtdbtk/gtdbtoncbimajorityvote

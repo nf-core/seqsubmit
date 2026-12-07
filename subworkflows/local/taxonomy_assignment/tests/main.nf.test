@@ -7,7 +7,7 @@ nextflow_workflow {
     tag "subworkflows"
     tag "subworkflows_local"
     tag "subworkflows/taxonomy_assignment"
-    tag "rename_fasta_for_catpack"
+    tag "standardise_fasta_extension"
     tag "subworkflows/fasta_classify_catpack"
     tag "gtdbtk"
     tag "gtdbtk/classifywf"
@@ -51,7 +51,7 @@ nextflow_workflow {
                 // all genomes are classified in a single GTDB-Tk job
                 { assert workflow.trace.tasks().count { it.name.contains('GTDBTK_CLASSIFYWF') } == 1 },
                 { assert workflow.trace.tasks().count { it.name.contains('GTDBTK_GTDBTONCBIMAJORITYVOTE') } == 1 },
-                { assert workflow.trace.tasks().count { it.name.contains('RENAME_FASTA_FOR_CATPACK') } == 2 },
+                { assert workflow.trace.tasks().count { it.name.contains('STANDARDISE_FASTA_EXTENSION') } == 2 },
                 // database is a directory - nothing to extract
                 { assert !workflow.trace.tasks().any { it.name.contains('GTDBTK_DB_UNTAR') } },
                 { assert !workflow.trace.tasks().any { it.name.contains('FASTA_CLASSIFY_CATPACK') } }
@@ -122,7 +122,7 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert workflow.out.lineage.size() == 0 },
-                { assert !workflow.trace.tasks().any { it.name =~ /GTDBTK|FASTA_CLASSIFY_CATPACK|RENAME_FASTA_FOR_CATPACK/ } }
+                { assert !workflow.trace.tasks().any { it.name =~ /GTDBTK|FASTA_CLASSIFY_CATPACK|STANDARDISE_FASTA_EXTENSION/ } }
             )
         }
 
