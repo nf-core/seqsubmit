@@ -32,7 +32,7 @@
                 "FALINT": {
                     "falint": "1.2.0"
                 },
-                "RENAME_FASTA_FOR_CATPACK": {
+                "STANDARDISE_FASTA_EXTENSION": {
                     "bash": "5.2.37(1)-release"
                 },
                 "TRNASCANSE": {

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- Database parameter validation in `nextflow_schema.json`
+  - `--cat_db`, `--busco_db`, `--eukcc_db` must be a folder or a `.tar.gz`/`.tgz` archive (`--cat_db`: `.tar.gz` only), given as a local path or a URL; a URL must point to an archive
+  - `--checkm2_db` must be a local path or URL to a `.dmnd` file
+  - `--gtdbtk_db` must be a folder or a `.tar.gz`/`.tgz` archive given as a local path; URLs are no longer accepted. `--gtdbtk_db` is required with `--taxonomy_tool gtdbtk`, and can only be used with it.
+  - GTDB metadata tables (`--gtdbtk_ar53_metadata`, `--gtdbtk_bac120_metadata`) must be `.tsv`/`.tsv.gz` (local path or URL)
+
 - [#128](https://github.com/nf-core/seqsubmit/pull/128)
   - Replaced custom eukcc/single module with nf-core
 
@@ -42,6 +48,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added test usecase in test-datasets https://github.com/nf-core/test-datasets/pull/2324 with contamination=0
 
 ### `Fixed`
+
+- [#144](https://github.com/nf-core/seqsubmit/pull/144)
+  - Updated `genome_uploader` to v3.1.2
+  - `TAXONOMY_ASSIGNMENT` with GTDB-Tk: genomes reported as `Unclassified` by the GTDB -> NCBI majority vote are now treated as unclassified (the run fails with a clear error) instead of being submitted with `Unclassified` as the lineage
 
 - [#126](https://github.com/nf-core/seqsubmit/pull/126)
   - Resolved https://github.com/nf-core/seqsubmit/issues/115 by changing format of file given to MultiQC as input

@@ -1,13 +1,13 @@
 nextflow_process {
 
-    name "Test Process RENAME_FASTA_FOR_CATPACK"
+    name "Test Process STANDARDISE_FASTA_EXTENSION"
     script "../main.nf"
-    process "RENAME_FASTA_FOR_CATPACK"
+    process "STANDARDISE_FASTA_EXTENSION"
 
     tag "modules"
-    tag "rename_fasta_for_catpack"
+    tag "standardise_fasta_extension"
 
-    test("RENAME_FASTA_FOR_CATPACK - uncompressed fasta") {
+    test("STANDARDISE_FASTA_EXTENSION - uncompressed fasta") {
 
         when {
             process {
@@ -31,7 +31,7 @@ nextflow_process {
 
     }
 
-    test("RENAME_FASTA_FOR_CATPACK - compressed fasta") {
+    test("STANDARDISE_FASTA_EXTENSION - compressed fasta") {
 
         when {
             process {
