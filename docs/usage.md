@@ -30,6 +30,7 @@ The pipeline supports the following data types, selected via the `--mode` parame
 - `metagenomic_assemblies` — metagenomic assemblies
 - `mags` — metagenome-assembled genomes (MAGs)
 - `bins` — metagenomic bins
+- `sags` — single-cell amplified genomes (SAGs) submitted under already registered samples
 
 Each mode has its own samplesheet _structure_, _prerequisites_, _parameters_, and _limitations_, documented on a separate page — see [Mode-specific documentation](#mode-specific-documentation).
 
@@ -151,7 +152,7 @@ You can also control the privacy of your submitted data:
 
 A Third PArty (TPA) Assembly record is an assembly or reassembly built from primary sequence data that has already been submitted to an INSDC database (ENA, GenBank, or DDBJ), rather than newly generated sequence data. TPA records must be built entirely from publicly available accessions or public sequencing reads — they cannot incorporate proprietary or unpublished data, and any newly generated sequence they contain must first be released as a primary submission in its own right.
 
-If you use `metagenomic_assemblies`, `mags`, or `bins` mode to submit data assembled from public data you did not generate yourself, use `--upload_tpa` to flag the submission as a TPA.
+If you use `metagenomic_assemblies`, `mags`, `bins` or `sags` mode to submit data assembled from public data you did not generate yourself, use `--upload_tpa` to flag the submission as a TPA.
 
 See [ENA's data policies](https://www.ebi.ac.uk/ena/browser/about/policies) for further guidance on when a TPA designation applies to your submission.
 
@@ -164,6 +165,7 @@ This page covers settings shared by all modes. Before running the pipeline, also
 | `reads`                  | Raw sequencing reads                            | [Reads mode](usage/reads.md)                       |
 | `metagenomic_assemblies` | Metagenomic assemblies, including co-assemblies | [Metagenomic assemblies mode](usage/assemblies.md) |
 | `mags`, `bins`           | Metagenome-assembled genomes and bins           | [MAGs and bins modes](usage/genomes.md)            |
+| `sags`                   | Single-cell amplified genomes                   | [SAGs mode](usage/sags.md)                         |
 
 ## Scalability
 
@@ -180,7 +182,7 @@ General command template:
 ```bash
 nextflow run nf-core/seqsubmit \
     -profile <docker/singularity/...> \
-    --mode <mags|bins|metagenomic_assemblies|reads> \
+    --mode <mags|bins|sags|metagenomic_assemblies|reads> \
     --input <samplesheet.csv> \
     --center_name <your_organisation> \
     --submission_study <your_study> \
@@ -196,7 +198,7 @@ Parameters common to all modes:
 
 | Parameter                                  | Required     | Description                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--mode`                                   | Yes          | Type of the data to be submitted. Options: `mags`, `bins`, `metagenomic_assemblies`, `reads`.                                                                                                                                                                                                                                                                                         |
+| `--mode`                                   | Yes          | Type of the data to be submitted. Options: `mags`, `bins`, `sags`, `metagenomic_assemblies`, `reads`.                                                                                                                                                                                                                                                                                 |
 | `--input`                                  | Yes          | Path to samplesheet describing the data to be submitted (supported formats: csv, tsv, yaml, yml, json). Columns/fields depend on the pipeline mode. See the "Samplesheet input" section of the documentation for your mode.                                                                                                                                                           |
 | `--outdir`                                 | Yes          | Path to the output directory for pipeline results. You have to use absolute paths to storage on Cloud infrastructure.                                                                                                                                                                                                                                                                 |
 | `--submission_study` OR `--study_metadata` | Yes (one of) | ENA study accession (PRJ/ERP) to submit the data to OR metadata file in JSON/TSV/CSV format to register a new study.                                                                                                                                                                                                                                                                  |

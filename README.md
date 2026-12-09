@@ -30,6 +30,7 @@ The pipeline currently supports the following submission modes, each routed to a
 - `metagenomic_assemblies` — assembly submission via the `ASSEMBLYSUBMIT` workflow (<span style="color:green">green</span>)
 - `mags` — metagenome-assembled genomes (MAGs) submission via the `GENOMESUBMIT` workflow (<span style="color:blue">blue</span>)
 - `bins` — bins submission via the `GENOMESUBMIT` workflow (<span style="color:blue">blue</span>)
+- `sags` — single-cell amplified genomes (SAGs) submission under already registered samples via the `SAGUPLOAD` workflow
 
 <!-- TODO add schema description here -->
 
@@ -92,6 +93,17 @@ lachnospira_eligens,data/bin_lachnospira_eligens.fa.gz,SRR24458089,,,spades_v3.1
 
 See the [`mags` and `bins` modes section](docs/usage.md#samplesheet-input-2) of the usage documentation for the full list of required and optional columns.
 
+### `sags` mode
+
+Example:
+
+```csv
+id,fasta,sample_accession,assembler,assembler_version,coverage,platform,run_accession,min_gap_length,molecule_type,description
+sag_001,data/sag_001.fasta.gz,SAMEA00000001,SPAdes,3.15.5,35.2,ILLUMINA,ERR000001,10,genomic DNA,"SAG derived from the environmental sample ERS0000001"
+```
+
+Each SAG is submitted under the ENA sample given in `sample_accession`, which must already be registered. See the [`sags` mode page](docs/usage/sags.md) for more details.
+
 ## Usage
 
 > [!NOTE]
@@ -104,7 +116,7 @@ Each mode also has its own additional parameters and example commands — see th
 ```bash
 nextflow run nf-core/seqsubmit \
     -profile <docker/singularity/...> \
-    --mode <mags|bins|metagenomic_assemblies|reads> \
+    --mode <mags|bins|sags|metagenomic_assemblies|reads> \
     --input <samplesheet.csv> \
     --center_name <your_organisation> \
     --submission_study <your_study> \
@@ -123,6 +135,7 @@ Key output locations in `--outdir`:
 - `reads/`: per-sample submission receipts and accessions
 - `metagenomic_assemblies/`: assembly metadata CSVs and per-sample coverage files
 - `mags/` or `bins/`: genome metadata, manifests, and per-sample submission support files
+- `sags/`: SAG manifests and assigned accessions
 - `multiqc/`: MultiQC summary report
 - `pipeline_info/`: execution reports, trace, DAG, and software versions
 

@@ -365,15 +365,15 @@
                 "upload_tpa": {
                     "type": "boolean",
                     "description": "Mark the submission as a Third PArty (TPA). Not applicable to `--mode reads`.",
-                    "help_text": "Set to true if the assembly/MAG/bin was built from public sequence data (TPA) rather than original primary data. Only used with `--mode mags`, `bins` or `metagenomic_assemblies`; setting it with `--mode reads` is rejected. See NCBI TPA guidance: https://www.ncbi.nlm.nih.gov/genbank/tpa/",
+                    "help_text": "Set to true if the assembly/MAG/bin was built from public sequence data (TPA) rather than original primary data. Only used with `--mode mags`, `bins`, `sags` or `metagenomic_assemblies`; setting it with `--mode reads` is rejected. See NCBI TPA guidance: https://www.ncbi.nlm.nih.gov/genbank/tpa/",
                     "default": false
                 },
                 "mode": {
                     "type": "string",
                     "default": null,
                     "description": "Type of the data to be submitted",
-                    "help_text": "Different types of data require specific upload steps. That mode controls what upload workflow to run depending on type of data (mags/bins/metagenomic_assemblies/reads)",
-                    "enum": ["mags", "bins", "metagenomic_assemblies", "reads"]
+                    "help_text": "Different types of data require specific upload steps. That mode controls what upload workflow to run depending on type of data (mags/bins/sags/metagenomic_assemblies/reads). `sags` submits single-cell amplified genomes under samples already registered in ENA.",
+                    "enum": ["mags", "bins", "sags", "metagenomic_assemblies", "reads"]
                 },
                 "test_upload": {
                     "type": "boolean",
@@ -451,7 +451,7 @@
                         "properties": {
                             "upload_tpa": {
                                 "const": false,
-                                "errorMessage": "--upload_tpa is not applicable to --mode reads (TPA applies only to mags, bins and metagenomic_assemblies)"
+                                "errorMessage": "--upload_tpa is not applicable to --mode reads (TPA applies only to mags, bins, sags and metagenomic_assemblies)"
                             }
                         }
                     }

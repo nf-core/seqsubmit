@@ -31,7 +31,7 @@ sp:
   sample_registration:
     fn_re: '.*registered.*\.tsv$'
   submission_results_genomes:
-    fn_re: 'genomes_accessions\.tsv$'
+    fn_re: '(genomes|sags)_accessions\.tsv$'
   submission_results_assemblies:
     fn_re: 'assemblies_accessions\.tsv$'
   submission_results_reads:

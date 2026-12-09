@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- `sags` mode: submission of single-cell amplified genomes (SAGs) with the new `SAGUPLOAD` workflow
+  - Samplesheet schema `assets/schema_input_sags.json`; each SAG is submitted under a sample already registered in ENA (`sample_accession`). Optional columns `run_accession`, `min_gap_length`, `molecule_type` and `description` are written to the manifest as `RUN_REF`, `MINGAPLENGTH`, `MOLECULETYPE` and `DESCRIPTION`
+  - FASTA files are validated with `FASTA_VALIDATION`, a Webin-CLI genome manifest (`ASSEMBLY_TYPE` `Environmental Single-Cell Amplified Genome (SAG)`) is written by the new local module `GENERATE_SAG_MANIFEST` and uploaded with Webin-CLI
+  - Test profile `test_sags_validate` and docs page `docs/usage/sags.md`
+
 - Database parameter validation in `nextflow_schema.json`
   - `--cat_db`, `--busco_db`, `--eukcc_db` must be a folder or a `.tar.gz`/`.tgz` archive (`--cat_db`: `.tar.gz` only), given as a local path or a URL; a URL must point to an archive
   - `--checkm2_db` must be a local path or URL to a `.dmnd` file

@@ -114,6 +114,9 @@ workflow PIPELINE_INITIALISATION {
     } else if ( mode == "reads" ) {
         ch_samplesheet = channel
             .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input_reads.json"))
+    } else if ( mode == "sags" ) {
+        ch_samplesheet = channel
+            .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input_sags.json"))
     }
 
     // check submission study and metadata presence/absence for REGISTER STUDY

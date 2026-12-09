@@ -12,6 +12,7 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_seqs
 include { GENOMESUBMIT           } from './genomesubmit'
 include { ASSEMBLYSUBMIT         } from './assemblysubmit'
 include { READSUBMIT             } from './readsubmit'
+include { SAGUPLOAD              } from './sagupload'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,7 +28,7 @@ workflow SEQSUBMIT {
     multiqc_logo
     multiqc_methods_description
     outdir
-    mode                         // val: submission mode (mags, bins, metagenomic_assemblies or reads)
+    mode                         // val: submission mode (mags, bins, sags, metagenomic_assemblies or reads)
     submission_study             // val: accession of the study to submit to (optional)
     study_metadata               // val: path to study metadata file for study creation (used if no submission_study provided)
     trna_limit                   // val: tRNA count threshold
@@ -111,6 +112,18 @@ workflow SEQSUBMIT {
             center_name
         )
         ch_multiqc_files = ch_multiqc_files.mix(READSUBMIT.out.multiqc_files)
+    } else if (mode == "sags") {
+        SAGUPLOAD (
+            ch_samplesheet,
+            submission_study,
+            study_metadata,
+            upload_tpa,
+            test_upload,
+            webincli_mode,
+            release_date,
+            center_name
+        )
+        ch_multiqc_files = ch_multiqc_files.mix(SAGUPLOAD.out.multiqc_files)
     }
 
     //
