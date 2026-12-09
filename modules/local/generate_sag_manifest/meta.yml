@@ -1,0 +1,68 @@
+name: "generate_sag_manifest"
+description: |
+  Writes an ENA Webin-CLI genome manifest for a single-cell amplified genome (SAG)
+  (ASSEMBLY_TYPE 'Environmental Single-Cell Amplified Genome (SAG)') submitted under a sample
+  that is already registered in ENA.
+keywords:
+  - ena
+  - manifest
+  - upload
+  - sag
+  - single-cell
+tools:
+  - "bash":
+      description: "GNU Bourne-Again SHell, used here to write the manifest file."
+      homepage: "https://www.gnu.org/software/bash/"
+      documentation: "https://www.gnu.org/software/bash/manual/"
+      licence: ["GPL-3.0-or-later"]
+      identifier: null
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing SAG information. Required keys: id (used as ASSEMBLYNAME),
+          sample_accession, coverage, assembler, assembler_version, platform.
+          Optional: min_gap_length (MINGAPLENGTH), molecule_type (MOLECULETYPE: 'genomic DNA',
+          'genomic RNA' or 'viral cRNA'), description (DESCRIPTION, free text without tabs or line breaks), run_accession (semicolon-separated, written as comma-separated RUN_REF).
+          e.g. `[ id:'sag_001', sample_accession:'SAMEA00000001', coverage:35.2, assembler:'SPAdes', assembler_version:'3.15.5', platform:'ILLUMINA' ]`
+    - fasta:
+        type: file
+        description: SAG contigs in FASTA format compressed with gzip. Only its file name is written to the manifest.
+        pattern: "*.{fa,fasta,fna}.gz"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+  - study_accession:
+      type: string
+      description: ENA study accession the SAG is submitted to.
+  - is_tpa:
+      type: boolean
+      description: Add 'TPA true' to the manifest (Third Party Assembly).
+
+output:
+  manifest:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing SAG information.
+      - "*.manifest":
+          type: file
+          description: Tab-separated Webin-CLI genome manifest.
+          pattern: "*.manifest"
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bash:
+          type: string
+          description: The name of the tool
+      - bash --version | head -n1 | sed "s/.*version //; s/ .*//":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@KateSakharova"
+maintainers:
+  - "@KateSakharova"

@@ -1,0 +1,134 @@
+nextflow_process {
+
+    name "Test Process GENERATE_SAG_MANIFEST"
+    script "../main.nf"
+    process "GENERATE_SAG_MANIFEST"
+
+    tag "modules"
+    tag "modules_local"
+    tag "generate_sag_manifest"
+
+    test("GENERATE_SAG_MANIFEST - all optional fields") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [
+                        id: 'sag_001',
+                        sample_accession: 'SAMEA00000001',
+                        coverage: 35.2,
+                        assembler: 'SPAdes',
+                        assembler_version: '3.15.5',
+                        platform: 'ILLUMINA',
+                        min_gap_length: 10,
+                        molecule_type: 'genomic DNA',
+                        description: "SAG derived from the environmental sample ERS0000001, sorted by FACS: it's a test",
+                        run_accession: 'ERR000001;ERR000002'
+                    ],
+                    file(params.pipelines_testdata_base_path + 'test_data/bins/ecoli.fna.gz', checkIfExists: true)
+                ]
+                input[1] = 'PRJEB12345'
+                input[2] = true
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                {
+                    def lines = path(process.out.manifest[0][1]).readLines()
+                    assert lines == [
+                        "STUDY\tPRJEB12345",
+                        "SAMPLE\tSAMEA00000001",
+                        "ASSEMBLYNAME\tsag_001",
+                        "ASSEMBLY_TYPE\tEnvironmental Single-Cell Amplified Genome (SAG)",
+                        "COVERAGE\t35.2",
+                        "PROGRAM\tSPAdes v3.15.5",
+                        "PLATFORM\tILLUMINA",
+                        "FASTA\tecoli.fna.gz",
+                        "MINGAPLENGTH\t10",
+                        "MOLECULETYPE\tgenomic DNA",
+                        "DESCRIPTION\tSAG derived from the environmental sample ERS0000001, sorted by FACS: it's a test",
+                        "RUN_REF\tERR000001,ERR000002",
+                        "TPA\ttrue"
+                    ]
+                },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("GENERATE_SAG_MANIFEST - mandatory fields only") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [
+                        id: 'sag_002',
+                        sample_accession: 'SAMEA00000002',
+                        coverage: 48,
+                        assembler: 'SPAdes',
+                        assembler_version: '3.15.5',
+                        platform: 'ILLUMINA',
+                        min_gap_length: null,
+                        molecule_type: null,
+                        description: null,
+                        run_accession: null
+                    ],
+                    file(params.pipelines_testdata_base_path + 'test_data/bins/ecoli.fna.gz', checkIfExists: true)
+                ]
+                input[1] = 'PRJEB12345'
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                {
+                    def text = path(process.out.manifest[0][1]).text
+                    assert text.readLines().size() == 8
+                    assert !text.contains("MINGAPLENGTH")
+                    assert !text.contains("MOLECULETYPE")
+                    assert !text.contains("DESCRIPTION")
+                    assert !text.contains("RUN_REF")
+                    assert !text.contains("TPA")
+                },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("GENERATE_SAG_MANIFEST - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'sag_001', sample_accession: 'SAMEA00000001', coverage: 35.2, assembler: 'SPAdes', assembler_version: '3.15.5', platform: 'ILLUMINA' ],
+                    file(params.pipelines_testdata_base_path + 'test_data/bins/ecoli.fna.gz', checkIfExists: true)
+                ]
+                input[1] = 'PRJEB12345'
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+}

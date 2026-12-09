@@ -1,0 +1,120 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/nf-core/seqsubmit/main/assets/schema_input_sags.json",
+    "title": "nf-core/seqsubmit pipeline - params.input schema",
+    "description": "Schema for the sample sheet provided with params.input if params.mode is set to 'sags'",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_#.-]*$",
+                "maxLength": 50,
+                "description": "A unique identifier for this SAG. Used as the ENA assembly name (ASSEMBLYNAME), so it must be unique within the study, at most 50 characters, start with a letter or digit, contain only letters, digits and '_', '#', '-', '.', and must not include the organism name",
+                "errorMessage": "ID must be provided, be at most 50 characters, start with a letter or digit and contain only letters, digits and '_', '#', '-', '.'",
+                "meta": ["id"]
+            },
+            "fasta": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.(fa|fasta|fna)\\.gz$",
+                "errorMessage": "FASTA file must be provided and have extension '.fa.gz', '.fasta.gz', '.fna.gz'",
+                "description": "Path to SAG contigs in FASTA format compressed with gzip"
+            },
+            "sample_accession": {
+                "type": "string",
+                "pattern": "^(SAM(EA|N|D)\\d+|[EDS]RS\\d+)$",
+                "errorMessage": "Sample accession must be a BioSample (SAMEA/SAMN/SAMD) or INSDC sample (ERS/DRS/SRS) accession",
+                "description": "Accession of the ENA sample already registered for this single-cell amplified genome. The sample taxonomy must be at species rank or below",
+                "meta": ["sample_accession"]
+            },
+            "assembler": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Assembler must be provided and cannot contain spaces",
+                "description": "Name of the assembler software used to generate the SAG, e.g. SPAdes",
+                "meta": ["assembler"]
+            },
+            "assembler_version": {
+                "anyOf": [{ "type": "string" }, { "type": "number" }],
+                "pattern": "^\\S+$",
+                "errorMessage": "Assembler version must be provided and cannot contain spaces",
+                "description": "Version of the assembler software used to generate the SAG, e.g. 3.15.5",
+                "meta": ["assembler_version"]
+            },
+            "coverage": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "errorMessage": "Coverage must be provided and be a positive number",
+                "description": "Estimated sequencing depth of the SAG",
+                "meta": ["coverage"]
+            },
+            "platform": {
+                "type": "string",
+                "pattern": "^\\S.*$",
+                "errorMessage": "Platform must be provided",
+                "description": "Sequencing platform, or comma-separated list of platforms, used to generate the reads for the SAG, e.g. ILLUMINA",
+                "meta": ["platform"]
+            },
+            "run_accession": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^[EDS]RR\\d+(;[EDS]RR\\d+)*$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Run accession must be empty or ENA/SRA/DDBJ run accession(s) separated by semicolons (e.g. ERR000001;ERR000002)",
+                "description": "ENA run accession(s) of the reads used to generate the SAG (optional). Written to the manifest as RUN_REF. Use semicolons to separate several runs",
+                "meta": ["run_accession"]
+            },
+            "min_gap_length": {
+                "anyOf": [
+                    {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Minimum gap length must be a positive integer or empty",
+                "description": "Minimum length of consecutive Ns to be considered a gap (optional). Written to the manifest as MINGAPLENGTH",
+                "meta": ["min_gap_length"]
+            },
+            "molecule_type": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "enum": ["genomic DNA", "genomic RNA", "viral cRNA"]
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Molecule type must be empty or one of 'genomic DNA', 'genomic RNA', 'viral cRNA'",
+                "description": "Molecule type of the SAG (optional): 'genomic DNA', 'genomic RNA' or 'viral cRNA'. Written to the manifest as MOLECULETYPE",
+                "meta": ["molecule_type"]
+            },
+            "description": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "Description cannot contain tabs or line breaks",
+                "description": "Free text description of the SAG assembly (optional). Written to the manifest as DESCRIPTION",
+                "meta": ["description"]
+            }
+        },
+        "required": ["id", "fasta", "sample_accession", "assembler", "assembler_version", "coverage", "platform"]
+    }
+}
