@@ -8,7 +8,7 @@ The directories listed below will be created in the results directory (set with 
 
 ## Pipeline overview
 
-The pipeline is built using [Nextflow](https://www.nextflow.io/) and performs automated submission of sequence data to ENA. Exact steps and generated outputs depend on the data type and `--mode` executed (`reads`, `metagenomic_assemblies`, `mags` or `bins`).
+The pipeline is built using [Nextflow](https://www.nextflow.io/) and performs automated submission of sequence data to ENA. Exact steps and generated outputs depend on the data type and `--mode` executed (`reads`, `metagenomic_assemblies`, `mags`, `bins` or `sags`).
 
 ## `reads` outputs
 
@@ -43,6 +43,22 @@ Assembly study registration outputs are not published into `--outdir`.
 > [!NOTE] **Assigned accessions (ERZs)** \
 > Users should read the ENA documentation on referencing submitted data: \
 > metagenomic assemblies: https://ena-docs.readthedocs.io/en/latest/submit/assembly/metagenome/primary.html#assigned-accession-numbers
+
+## `sags` outputs
+
+When `--mode sags` is used, results are written under `sags/`.
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `sags/`
+  - `upload/sags_accessions.tsv`: accessions assigned to submitted SAGs (also shown in the MultiQC report). Not created with `--webincli_mode validate`.
+  - `upload/manifests/<id>.manifest`: Webin-CLI genome manifest generated for each SAG.
+  - `invalid_fastas.tsv`: FASTA files skipped because they have fewer than 2 contigs or failed fa-lint validation.
+
+</details>
+
+Study registration outputs are not published into `--outdir`.
 
 ## `mags` and `bins` outputs
 

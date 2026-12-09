@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "docs" / "usage.md"
-TARGETS = [ROOT / "docs" / "usage" / f"{name}.md" for name in ("reads", "assemblies", "genomes")]
+TARGETS = [ROOT / "docs" / "usage" / f"{name}.md" for name in ("reads", "assemblies", "genomes", "sags")]
 
 START = "<!-- COMMON_PARAMS:START -->"
 END = "<!-- COMMON_PARAMS:END -->"
