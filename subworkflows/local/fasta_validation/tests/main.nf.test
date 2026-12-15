@@ -62,7 +62,6 @@ nextflow_workflow {
 
         then {
             def report = path("${params.outdir}/metagenomic_assemblies/invalid_fastas.tsv")
-            def metat_error_log = path("${params.outdir}/metagenomic_assemblies/fasta_validation/invalid_metatranscriptome.error.log")
             assert workflow.success
             assertAll(
                 {
@@ -70,11 +69,12 @@ nextflow_workflow {
                         ['short_seqs_metagenome', 'short_seqs_no_assembly_type', 'valid_metagenome', 'valid_metatranscriptome']
                 },
                 { assert report.exists() },
-                { assert report.readLines()[0] == 'sample\tfasta\treason' },
+                { assert report.readLines()[0] == 'sample\tfasta\treason\tdetails' },
                 {
                     // fasta column holds work directory paths, so compare sample and reason only
                     def failed = report.readLines().drop(1).findAll { line -> line.trim() }
-                        .collect { line -> def cols = line.tokenize('\t'); "${cols[0]}\t${cols[2]}".toString() }
+                        .collect { line -> def cols = line.split('\t', -1); "${cols[0]}\t${cols[2]}".toString() }
+                        .unique()
                         .sort()
                     assert failed == [
                         'falint_invalid\tfalint_failed',
@@ -82,13 +82,24 @@ nextflow_workflow {
                         'one_contig\tless_than_1_contig'
                     ]
                 },
-                { assert metat_error_log.exists() },
                 {
-                    def rules = metat_error_log.readLines().drop(1).collect { line -> line.tokenize('\t')[0..1].join(':') }
-                    assert rules == ['short:too_short', 'nperc:too_many_n', 'nrun:long_n_run', 'term_start:terminal_n', 'term_end:terminal_n']
+                    // the error log content is in the details column: one row per failed rule per sequence
+                    def details = report.readLines().drop(1)
+                        .collect { line -> line.split('\t', -1) }
+                        .findAll { cols -> cols[0] == 'invalid_metatranscriptome' }
+                        .collect { cols -> cols[3].tokenize(' ')[0..1].join(' ') }
+                    assert details == ['short: too_short', 'nperc: too_many_n', 'nrun: long_n_run', 'term_start: terminal_n', 'term_end: terminal_n']
                 },
-                // only failed metatranscriptome assemblies get a published error log
-                { assert !path("${params.outdir}/metagenomic_assemblies/fasta_validation/valid_metatranscriptome.error.log").exists() }
+                {
+                    // other failures have no details
+                    def others = report.readLines().drop(1)
+                        .collect { line -> line.split('\t', -1) }
+                        .findAll { cols -> cols[0] in ['falint_invalid', 'one_contig'] }
+                    assert others.size() == 2
+                    assert others.every { cols -> cols.size() == 4 && cols[3] == '' }
+                },
+                // error logs are no longer published
+                { assert !path("${params.outdir}/metagenomic_assemblies/fasta_validation").exists() }
             )
         }
 
