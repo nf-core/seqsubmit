@@ -85,8 +85,7 @@ workflow READSUBMIT {
     SUBMIT (
         submission_input,
         test_upload,
-        webincli_mode,
-        "reads"
+        webincli_mode
     )
 
     // Concatenate accessions into single file to publish

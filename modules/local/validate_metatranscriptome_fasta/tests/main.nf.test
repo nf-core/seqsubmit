@@ -1,0 +1,96 @@
+nextflow_process {
+
+    name "Test Process VALIDATE_METATRANSCRIPTOME_FASTA"
+    script "../main.nf"
+    process "VALIDATE_METATRANSCRIPTOME_FASTA"
+
+    tag "modules"
+    tag "validate_metatranscriptome_fasta"
+
+    test("valid metatranscriptome - gzipped") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'valid', assembly_type:'metatranscriptome' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.success_log.size() == 1 },
+                { assert process.out.error_log.size() == 0 },
+                { assert snapshot(process.out.success_log).match() }
+            )
+        }
+
+    }
+
+    test("invalid metatranscriptome - one sequence per rule") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'invalid', assembly_type:'metatranscriptome' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_invalid.fa", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.success_log.size() == 0 },
+                { assert process.out.error_log.size() == 1 },
+                {
+                    // rows in invalid_fastas.tsv format, no header: one per rule broken (terminal_n is broken twice, reported once)
+                    def rows = path(process.out.error_log[0][1]).readLines().collect { line -> line.split('\t', -1) }
+                    assert rows.every { cols -> cols.size() == 3 && cols[0] == 'invalid' }
+                    // original FASTA path, not the staged symlink in the work directory
+                    assert rows.every { cols -> cols[1].endsWith('/tests/fixtures/metatranscriptome_invalid.fa') }
+                    assert rows.collect { cols -> cols[2] } == [
+                        'metatranscriptome_rules_failed_too_short',
+                        'metatranscriptome_rules_failed_too_many_n',
+                        'metatranscriptome_rules_failed_long_n_run',
+                        'metatranscriptome_rules_failed_terminal_n'
+                    ]
+                },
+                // the FASTA path depends on where the repository is, so snapshot the reasons only
+                { assert snapshot(path(process.out.error_log[0][1]).readLines().collect { line -> line.split('\t', -1)[2] }).match() }
+            )
+        }
+
+    }
+
+    test("valid metatranscriptome - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'valid', assembly_type:'metatranscriptome' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out.success_log).match() }
+            )
+        }
+
+    }
+
+}

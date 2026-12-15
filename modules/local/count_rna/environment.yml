@@ -2,6 +2,5 @@ name: count_rna
 channels:
   - conda-forge
   - bioconda
-  - defaults
 dependencies:
   - python=3.12.12

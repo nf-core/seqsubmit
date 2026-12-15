@@ -191,6 +191,7 @@ def validateInputSamplesheet(input) {
 
     return [ metas[0], fastqs ]
 }
+
 //
 // Calculate co-assembly coverage from a `coverm contig --methods mean length` table.
 // Rows are contigs; each read set contributes one `<name> Mean` and one `<name> Length` column.
