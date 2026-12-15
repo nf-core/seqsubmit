@@ -16,7 +16,7 @@ nextflow_workflow {
         // one_contig                  - single contig                                    -> less_than_1_contig
         // falint_invalid              - invalid sequence characters                      -> falint_failed
         // valid_metatranscriptome     - passes ENA transcriptome rules                   -> valid
-        // invalid_metatranscriptome   - breaks every ENA transcriptome rule              -> metatranscriptome_rules_failed
+        // invalid_metatranscriptome   - breaks every ENA transcriptome rule              -> metatranscriptome_rules_failed_<rule>
         // short_seqs_metagenome       - same FASTA, but metagenome: rules not applied    -> valid
         // short_seqs_no_assembly_type - same FASTA, no assembly_type (e.g. MAGs/bins)    -> valid
 
@@ -69,34 +69,21 @@ nextflow_workflow {
                         ['short_seqs_metagenome', 'short_seqs_no_assembly_type', 'valid_metagenome', 'valid_metatranscriptome']
                 },
                 { assert report.exists() },
-                { assert report.readLines()[0] == 'sample\tfasta\treason\tdetails' },
+                { assert report.readLines()[0] == 'sample\tfasta\treason' },
                 {
-                    // fasta column holds work directory paths, so compare sample and reason only
+                    // fasta column holds work directory paths, so compare sample and reason only.
+                    // invalid_metatranscriptome breaks every rule (terminal_n twice): one row per distinct rule
                     def failed = report.readLines().drop(1).findAll { line -> line.trim() }
                         .collect { line -> def cols = line.split('\t', -1); "${cols[0]}\t${cols[2]}".toString() }
-                        .unique()
                         .sort()
                     assert failed == [
                         'falint_invalid\tfalint_failed',
-                        'invalid_metatranscriptome\tmetatranscriptome_rules_failed',
+                        'invalid_metatranscriptome\tmetatranscriptome_rules_failed_long_n_run',
+                        'invalid_metatranscriptome\tmetatranscriptome_rules_failed_terminal_n',
+                        'invalid_metatranscriptome\tmetatranscriptome_rules_failed_too_many_n',
+                        'invalid_metatranscriptome\tmetatranscriptome_rules_failed_too_short',
                         'one_contig\tless_than_1_contig'
                     ]
-                },
-                {
-                    // the error log content is in the details column: one row per failed rule per sequence
-                    def details = report.readLines().drop(1)
-                        .collect { line -> line.split('\t', -1) }
-                        .findAll { cols -> cols[0] == 'invalid_metatranscriptome' }
-                        .collect { cols -> cols[3].tokenize(' ')[0..1].join(' ') }
-                    assert details == ['short: too_short', 'nperc: too_many_n', 'nrun: long_n_run', 'term_start: terminal_n', 'term_end: terminal_n']
-                },
-                {
-                    // other failures have no details
-                    def others = report.readLines().drop(1)
-                        .collect { line -> line.split('\t', -1) }
-                        .findAll { cols -> cols[0] in ['falint_invalid', 'one_contig'] }
-                    assert others.size() == 2
-                    assert others.every { cols -> cols.size() == 4 && cols[3] == '' }
                 },
                 // error logs are no longer published
                 { assert !path("${params.outdir}/metagenomic_assemblies/fasta_validation").exists() }

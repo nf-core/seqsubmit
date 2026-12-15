@@ -68,29 +68,28 @@ workflow FASTA_VALIDATION {
             [meta, fasta]
         }
 
-    // Report columns: sample, fasta, reason, details (empty unless the check gives per-sequence details)
     invalid_fastas_report = fasta_split.shorter_than_one_contig.map { meta, fasta ->
-        "${meta.id}\t${fasta}\tless_than_1_contig\t"
+        "${meta.id}\t${fasta}\tless_than_1_contig"
     }
 
     falint_report = invalid_fastas.map { meta, fasta ->
-        "${meta.id}\t${fasta}\tfalint_failed\t"
+        "${meta.id}\t${fasta}\tfalint_failed"
     }
 
-    // The error log of VALIDATE_METATRANSCRIPTOME_FASTA (sequence_id, rule, detail; one line per failed rule
-    // per sequence) is copied into the report: one row per line, e.g. 'contig_1: too_short (length 150 bp < 200 bp)'
+    // One row per ENA transcriptome rule the assembly broke, e.g. 'metatranscriptome_rules_failed_too_short'.
+    // Rules are read from the rule column of the VALIDATE_METATRANSCRIPTOME_FASTA error log
+    // (too_short, too_many_n, long_n_run, terminal_n)
     metatranscriptome_report = falint_passed.metatranscriptome
         .join(VALIDATE_METATRANSCRIPTOME_FASTA.out.error_log)
         .flatMap { meta, fasta, error_log ->
-            def failures = error_log.readLines().drop(1).findAll { line -> line.trim() }
-            if (!failures) {
-                return [ "${meta.id}\t${fasta}\tmetatranscriptome_rules_failed\t" ]
-            }
-            failures.collect { line ->
-                def fields = line.split('\t', 3)
-                def detail = fields.size() > 2 ? " (${fields[2]})" : ''
-                "${meta.id}\t${fasta}\tmetatranscriptome_rules_failed\t${fields[0]}: ${fields.size() > 1 ? fields[1] : ''}${detail}"
-            }
+            def rules = error_log.readLines().drop(1)
+                .findAll { line -> line.trim() }
+                .collect { line -> def fields = line.split('\t', -1); fields.size() > 1 ? fields[1].trim() : '' }
+                .findAll()
+                .unique()
+            rules
+                ? rules.collect { rule -> "${meta.id}\t${fasta}\tmetatranscriptome_rules_failed_${rule}" }
+                : [ "${meta.id}\t${fasta}\tmetatranscriptome_rules_failed" ]
         }
 
     invalid_fastas_report
@@ -99,7 +98,7 @@ workflow FASTA_VALIDATION {
         .collectFile(
             name: "${params.outdir}/${params.mode}/invalid_fastas.tsv",
             newLine: true,
-            seed: "sample\tfasta\treason\tdetails\n"
+            seed: "sample\tfasta\treason\n"
         )
 
     emit:
