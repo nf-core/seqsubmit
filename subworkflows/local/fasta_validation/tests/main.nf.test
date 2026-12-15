@@ -85,6 +85,13 @@ nextflow_workflow {
                         'one_contig\tless_than_1_contig'
                     ]
                 },
+                {
+                    // rows appended from the VALIDATE_METATRANSCRIPTOME_FASTA error log have the same 3 columns
+                    def metat = report.readLines().drop(1).collect { line -> line.split('\t', -1) }
+                        .findAll { cols -> cols[0] == 'invalid_metatranscriptome' }
+                    assert metat.size() == 4
+                    assert metat.every { cols -> cols.size() == 3 && cols[1].endsWith('metatranscriptome_invalid.fa') }
+                },
                 // error logs are no longer published
                 { assert !path("${params.outdir}/metagenomic_assemblies/fasta_validation").exists() }
             )

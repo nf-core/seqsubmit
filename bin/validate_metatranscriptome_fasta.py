@@ -13,12 +13,16 @@ transcriptome assemblies (https://ena-docs.readthedocs.io/en/latest/submit/assem
 - no terminal Ns (sequence must not start or end with N)
 
 The FASTA is not modified. If all sequences pass, <prefix>.success.log is written.
-Otherwise <prefix>.error.log is written: a TSV with one line per failed rule per sequence.
+Otherwise <prefix>.error.log is written in the format of the pipeline's invalid_fastas.tsv report
+(no header): one line per rule broken by at least one sequence,
+    <sample_id>\t<fasta path>\tmetatranscriptome_rules_failed_<rule>
+The failing sequences (sequence_id, rule, detail) are printed to stderr.
 The script exits with 0 in both cases, so the calling workflow decides what to do with failed assemblies.
 """
 
 import argparse
 import gzip
+import os
 import re
 import sys
 
@@ -75,6 +79,11 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-f", "--fasta", required=True, help="Input FASTA file (optionally gzipped)")
     parser.add_argument("-p", "--prefix", required=True, help="Prefix for the output .success.log / .error.log file")
+    parser.add_argument(
+        "-s",
+        "--sample-id",
+        help="Sample ID written to the first column of the error log (default: --prefix)",
+    )
     parser.add_argument("--min-length", type=int, default=200, help="Minimum sequence length in bp (default: 200)")
     parser.add_argument(
         "--max-n-percent",
@@ -103,15 +112,22 @@ def main(argv=None):
 
     if failures:
         failed_ids = {seq_id for seq_id, _rule, _detail in failures}
+        sample_id = args.sample_id or args.prefix
+        # the FASTA is staged as a symlink: report the original file, like the other rows of invalid_fastas.tsv
+        fasta_path = os.path.realpath(args.fasta)
+        # distinct rules in the order they were first found
+        rules = list(dict.fromkeys(rule for _seq_id, rule, _detail in failures))
         with open(f"{args.prefix}.error.log", "w") as out:
-            out.write("sequence_id\trule\tdetail\n")
-            for seq_id, rule, detail in failures:
-                out.write(f"{seq_id}\t{rule}\t{detail}\n")
+            for rule in rules:
+                out.write(f"{sample_id}\t{fasta_path}\tmetatranscriptome_rules_failed_{rule}\n")
         print(
             f"Validation failed: {len(failed_ids)} of {n_sequences} sequences in {args.fasta} "
-            f"break ENA metatranscriptome rules, see {args.prefix}.error.log",
+            f"break ENA metatranscriptome rules:",
             file=sys.stderr,
         )
+        print("sequence_id\trule\tdetail", file=sys.stderr)
+        for seq_id, rule, detail in failures:
+            print(f"{seq_id}\t{rule}\t{detail}", file=sys.stderr)
     else:
         with open(f"{args.prefix}.success.log", "w") as out:
             out.write(f"All {n_sequences} sequences in {args.fasta} passed ENA metatranscriptome rules\n")

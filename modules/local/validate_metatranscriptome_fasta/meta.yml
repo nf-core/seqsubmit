@@ -47,8 +47,10 @@ output:
       - "*.error.log":
           type: file
           description: |
-            TSV (sequence_id, rule, detail) with one line per failed rule per sequence.
-            Rules: too_short, too_many_n, long_n_run, terminal_n.
+            TSV without header in the format of the pipeline's invalid_fastas.tsv report:
+            one line per rule broken by at least one sequence (sample ID, original FASTA path,
+            `metatranscriptome_rules_failed_<rule>`). Rules: too_short, too_many_n, long_n_run, terminal_n.
+            The failing sequences (sequence_id, rule, detail) are printed to the task stderr (.command.err).
           pattern: "*.error.log"
   versions:
     - - ${task.process}:

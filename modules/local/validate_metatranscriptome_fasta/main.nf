@@ -31,6 +31,7 @@ process VALIDATE_METATRANSCRIPTOME_FASTA {
     validate_metatranscriptome_fasta.py \\
         --fasta ${fasta} \\
         --prefix ${prefix} \\
+        --sample-id ${meta.id} \\
         ${args}
     """
 

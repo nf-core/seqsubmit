@@ -68,36 +68,22 @@ workflow FASTA_VALIDATION {
             [meta, fasta]
         }
 
+    // Report rows: sample, fasta, reason. Strings end with a newline because the
+    // VALIDATE_METATRANSCRIPTOME_FASTA error logs (already in this format, one row per rule broken:
+    // metatranscriptome_rules_failed_<rule>) are appended as they are
     invalid_fastas_report = fasta_split.shorter_than_one_contig.map { meta, fasta ->
-        "${meta.id}\t${fasta}\tless_than_1_contig"
+        "${meta.id}\t${fasta}\tless_than_1_contig\n"
     }
 
     falint_report = invalid_fastas.map { meta, fasta ->
-        "${meta.id}\t${fasta}\tfalint_failed"
+        "${meta.id}\t${fasta}\tfalint_failed\n"
     }
-
-    // One row per ENA transcriptome rule the assembly broke, e.g. 'metatranscriptome_rules_failed_too_short'.
-    // Rules are read from the rule column of the VALIDATE_METATRANSCRIPTOME_FASTA error log
-    // (too_short, too_many_n, long_n_run, terminal_n)
-    metatranscriptome_report = falint_passed.metatranscriptome
-        .join(VALIDATE_METATRANSCRIPTOME_FASTA.out.error_log)
-        .flatMap { meta, fasta, error_log ->
-            def rules = error_log.readLines().drop(1)
-                .findAll { line -> line.trim() }
-                .collect { line -> def fields = line.split('\t', -1); fields.size() > 1 ? fields[1].trim() : '' }
-                .findAll()
-                .unique()
-            rules
-                ? rules.collect { rule -> "${meta.id}\t${fasta}\tmetatranscriptome_rules_failed_${rule}" }
-                : [ "${meta.id}\t${fasta}\tmetatranscriptome_rules_failed" ]
-        }
 
     invalid_fastas_report
         .mix(falint_report)
-        .mix(metatranscriptome_report)
+        .mix(VALIDATE_METATRANSCRIPTOME_FASTA.out.error_log.map { _meta, error_log -> error_log })
         .collectFile(
             name: "${params.outdir}/${params.mode}/invalid_fastas.tsv",
-            newLine: true,
             seed: "sample\tfasta\treason\n"
         )
 
