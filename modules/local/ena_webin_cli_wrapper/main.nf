@@ -32,15 +32,11 @@ process ENA_WEBIN_CLI_WRAPPER {
     def args               = task.ext.args   ?: ""
     def prefix             = task.ext.prefix ?: "${meta.id}"
     def test_flag          = test_upload     ? "--test" : ""
-    if (!meta.submission_context) {
-        error("ENA_WEBIN_CLI_WRAPPER: meta.submission_context (Webin-CLI context, e.g. 'genome', 'transcriptome' or 'reads') is not set for '${meta.id}'")
-    }
 
     """
     webin_cli_handler \\
       -m ${manifest} \\
       -o ${prefix}_accessions.tsv \\
-      -c ${meta.submission_context} \\
       --mode ${webincli_mode} \\
       ${test_flag} \\
       ${args}

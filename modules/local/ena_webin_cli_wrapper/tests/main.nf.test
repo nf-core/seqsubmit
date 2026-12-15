@@ -14,10 +14,13 @@ nextflow_process {
     test("metagenome assembly - genome context") {
 
         when {
+            params {
+                module_args = '--context genome'
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'metagenome', submission_context:'genome' ],
+                    [ id:'metagenome' ],
                     file(params.pipelines_testdata_base_path + "/test_data/assembly/contigs.fasta.gz", checkIfExists: true),
                     file(params.pipelines_testdata_base_path + "/test_data/assembly/test.manifest", checkIfExists: true)
                 ]
@@ -39,10 +42,13 @@ nextflow_process {
     test("metatranscriptome assembly - transcriptome context") {
 
         when {
+            params {
+                module_args = '--context transcriptome'
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'metatranscriptome', submission_context:'transcriptome' ],
+                    [ id:'metatranscriptome' ],
                     file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true),
                     file("${moduleDir}/tests/fixtures/metatranscriptome.manifest", checkIfExists: true)
                 ]
@@ -64,13 +70,16 @@ nextflow_process {
     test("metatranscriptome assembly - genome context fails") {
 
         // Webin-CLI rejects ASSEMBLY_TYPE 'metatranscriptome' in the genome context,
-        // so the context must come from meta.submission_context
+        // so the context must be set from assembly_type (see conf/modules.config)
 
         when {
+            params {
+                module_args = '--context genome'
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'metatranscriptome_genome_context', submission_context:'genome' ],
+                    [ id:'metatranscriptome_genome_context' ],
                     file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true),
                     file("${moduleDir}/tests/fixtures/metatranscriptome.manifest", checkIfExists: true)
                 ]
@@ -86,38 +95,16 @@ nextflow_process {
 
     }
 
-    test("missing submission_context - fails with a clear error") {
-
-        when {
-            process {
-                """
-                input[0] = [
-                    [ id:'no_context' ],
-                    file(params.pipelines_testdata_base_path + "/test_data/assembly/contigs.fasta.gz", checkIfExists: true),
-                    file(params.pipelines_testdata_base_path + "/test_data/assembly/test.manifest", checkIfExists: true)
-                ]
-                input[1] = true
-                input[2] = "validate"
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.failed },
-                { assert process.stdout.any { it.contains("meta.submission_context") } || process.stderr.any { it.contains("meta.submission_context") } }
-            )
-        }
-
-    }
-
     test("MAG - genome context") {
 
         when {
+            params {
+                module_args = '--context genome'
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'mag', submission_context:'genome' ],
+                    [ id:'mag' ],
                     file(params.pipelines_testdata_base_path + "/test_data/bins/bin_lachnospira_eligens.fa.gz", checkIfExists: true),
                     file("${moduleDir}/tests/fixtures/mag.manifest", checkIfExists: true)
                 ]
@@ -139,10 +126,13 @@ nextflow_process {
     test("paired-end reads - reads context") {
 
         when {
+            params {
+                module_args = '--context reads'
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'reads', submission_context:'reads' ],
+                    [ id:'reads' ],
                     [
                         file(params.pipelines_testdata_base_path + "/test_data/reads/fastq_1.fastq.gz", checkIfExists: true),
                         file(params.pipelines_testdata_base_path + "/test_data/reads/fastq_2.fastq.gz", checkIfExists: true)
@@ -169,10 +159,13 @@ nextflow_process {
         options "-stub"
 
         when {
+            params {
+                module_args = '--context transcriptome'
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'metatranscriptome', submission_context:'transcriptome' ],
+                    [ id:'metatranscriptome' ],
                     file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true),
                     file("${moduleDir}/tests/fixtures/metatranscriptome.manifest", checkIfExists: true)
                 ]
