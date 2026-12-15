@@ -64,6 +64,12 @@ custom_data:
         title: "Sample"
       Library:
         title: "Library"
+      MinGapLength:
+        title: "Min gap length"
+      MoleculeType:
+        title: "Molecule type"
+      Description:
+        title: "Description"
 
   genome_metadata:
     id: "genome_metadata"

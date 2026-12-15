@@ -22,7 +22,9 @@ nextflow_workflow {
 
         when {
             params {
-                mode = 'metagenomic_assemblies'
+                // FASTA_VALIDATION writes ${params.outdir}/${params.mode}/invalid_fastas.tsv
+                outdir = "$outputDir"
+                mode   = 'metagenomic_assemblies'
             }
             workflow {
                 """
@@ -108,7 +110,9 @@ nextflow_workflow {
 
         when {
             params {
-                mode = 'metagenomic_assemblies'
+                // FASTA_VALIDATION writes ${params.outdir}/${params.mode}/invalid_fastas.tsv
+                outdir = "$outputDir"
+                mode   = 'metagenomic_assemblies'
             }
             workflow {
                 """
