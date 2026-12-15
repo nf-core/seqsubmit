@@ -1,0 +1,69 @@
+name: "standardise_fasta_extension"
+description: |
+  Standardises the extension of a FASTA file to .fasta: the original extension (.fa, .fna, .fasta,
+  optionally .gz) is stripped and replaced with .fasta. Compressed inputs are decompressed,
+  uncompressed inputs are symlinked.
+  Used before taxonomy assignment, because CAT_pack (BAT) expects a single bin suffix and GTDB-Tk
+  a single --extension for all genomes.
+keywords:
+  - fasta
+  - extension
+  - rename
+  - decompress
+  - catpack
+  - gtdbtk
+tools:
+  - "gzip":
+      description: "Standard compression/decompression utility, used here to decompress .gz FASTA files."
+      homepage: "https://www.gnu.org/software/gzip/"
+      documentation: "https://www.gnu.org/software/gzip/manual/"
+      licence: ["GPL-3.0-or-later"]
+      identifier: null
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information.
+          e.g. `[ id:'sample1' ]`
+    - fasta:
+        type: file
+        description: |
+          FASTA file (compressed .gz or uncompressed). Any of .fa, .fna, or .fasta extensions are accepted.
+        pattern: "*.{fa,fna,fasta,fa.gz,fna.gz,fasta.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+
+output:
+  renamed_fasta:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information.
+            e.g. `[ id:'sample1' ]`
+      - "output/*.fasta":
+          type: file
+          description: |
+            FASTA file with a .fasta extension, decompressed if the input was compressed.
+          pattern: "output/*.fasta"
+          ontologies:
+            - edam: "http://edamontology.org/format_1929" # FASTA
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bash:
+          type: string
+          description: The name of the tool
+      - bash --version | head -n1 | sed "s/.*version //; s/ .*//":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@KateSakharova"
+  - "@ochkalova"
+maintainers:
+  - "@KateSakharova"
+  - "@ochkalova"

@@ -4,11 +4,11 @@
             5,
             {
                 "CREATE_READS_MANIFEST": {
-                    "mgnify-pipelines-toolkit": "1.5.5"
+                    "mgnify-pipelines-toolkit": "1.5.8"
                 },
                 "SUBMIT": {
-                    "ena-webin-cli": "9.0.3",
-                    "mgnify-pipelines-toolkit": "1.5.5",
+                    "ena-webin-cli": "11.0.0",
+                    "mgnify-pipelines-toolkit": "1.5.8",
                     "python": "3.12.16"
                 },
                 "Workflow": {
