@@ -17,7 +17,9 @@ nextflow_workflow {
 
         when {
             params {
-                mode = 'mags'
+                // EUKARYOTIC_GENOME_EVALUATION writes ${params.outdir}/${params.mode}/not_assigned_quality_genomes.tsv
+                outdir = "$outputDir"
+                mode   = 'mags'
             }
             workflow {
                 """

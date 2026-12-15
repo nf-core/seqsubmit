@@ -234,15 +234,15 @@ workflow ASSEMBLYSUBMIT {
     def ch_assembly_metadata_tsv = assembly_metadata_with_sample
         .flatMap { meta, csv ->
             csv.readLines().drop(1).findAll { line -> line.trim() }.collect { line ->
-                // split on commas outside double quotes, then strip the quotes
+                // split on commas outside double quotes, then strip the quotes and unescape doubled quotes
                 def fields = line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/, -1)
-                    .collect { field -> field.trim().replaceAll(/^"|"$/, '') }
+                    .collect { field -> field.trim().replaceAll(/^"|"$/, '').replace('""', '"') }
                 ([meta.id] + fields).join('\t')
             }
         }
         .collectFile(
             name: 'assemblies_metadata.tsv',
-            seed: "Assembly\tRuns\tCoverage\tAssembler\tVersion\tFilepath\tSample\tLibrary\tPlatform",
+            seed: "Assembly\tRuns\tCoverage\tAssembler\tVersion\tFilepath\tSample\tLibrary\tPlatform\tMinGapLength\tMoleculeType\tDescription",
             newLine: true,
             sort: true
         )
