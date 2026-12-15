@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Resolved https://github.com/nf-core/seqsubmit/issues/130: metatranscriptome assemblies (`assembly_type: metatranscriptome`) are now submitted with the Webin-CLI `transcriptome` context instead of `genome`
   - The Webin-CLI context is set in `conf/modules.config` (`ext.args` of `ENA_WEBIN_CLI_WRAPPER`) from `--mode` and `assembly_type`: `reads` for reads, `genome` for MAGs/bins and metagenome assemblies, `transcriptome` for metatranscriptome assemblies; `ENA_WEBIN_CLI_WRAPPER` no longer takes a `webincli_context` input
   - Added `VALIDATE_METATRANSCRIPTOME_FASTA` to `FASTA_VALIDATION`: metatranscriptome assemblies are checked against ENA transcriptome sequence rules (>= 200 bp, < 10% N, no runs of > 15 Ns, no terminal Ns); assemblies with failing sequences are not submitted and are reported in `invalid_fastas.tsv` with the reason `metatranscriptome_rules_failed_<rule>`, one row per rule broken
+  - `COUNT_RNA` and `VALIDATE_METATRANSCRIPTOME_FASTA` use the `python:3.12.12` container matching their conda environment (was `biopython:1.84`, which the scripts do not need), and their conda environments no longer list the `defaults` channel
 
 - [#144](https://github.com/nf-core/seqsubmit/pull/144)
   - Updated `genome_uploader` to v3.1.2

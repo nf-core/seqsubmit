@@ -10,8 +10,8 @@ process VALIDATE_METATRANSCRIPTOME_FASTA {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/biopython:1.84':
-        'quay.io/biocontainers/biopython:1.84' }"
+        'https://depot.galaxyproject.org/singularity/python:3.12.12':
+        'quay.io/biocontainers/python:3.12.12' }"
 
     input:
     tuple val(meta), path(fasta)
