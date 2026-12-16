@@ -11,7 +11,6 @@ include { EUKCC_SINGLE             } from '../../../modules/nf-core/eukcc/single
 
 include { BUSCO_BUSCO              } from '../../../modules/nf-core/busco/busco/main'
 include { UNTAR as DB_UNTAR        } from '../../../modules/nf-core/untar/main'
-include { GUNZIP as GUNZIP_FASTA   } from '../../../modules/nf-core/gunzip/main'
 
 include { parseStatsTable; mergeSoftware; isNotAssigned } from '../utils_nfcore_seqsubmit_pipeline'
 
@@ -87,10 +86,9 @@ workflow EUKARYOTIC_GENOME_EVALUATION {
             error("Eukaryotic genomes were found, but --eukcc_db is not provided. Please provide the EukCC database.")
         }
 
-    GUNZIP_FASTA ( euks_split.eukcc )
-
+    // EukCC reads gzipped FASTA directly, no decompression needed
     EUKCC_SINGLE (
-       GUNZIP_FASTA.out.gunzip,
+       euks_split.eukcc,
        eukcc_database,
        [],  // genomes
        []   // use_placement

@@ -12,7 +12,6 @@ nextflow_workflow {
     tag "busco/busco"
     tag "eukcc"
     tag "untar"
-    tag "gunzip"
 
     test("eukaryote - eukcc - stub") {
 
@@ -114,7 +113,7 @@ nextflow_workflow {
                 { assert workflow.out.stats[0][2] == 2.5 },
                 // BUSCO is appended to the software given in samplesheet, EukCC is not listed
                 { assert workflow.out.stats[0][3] ==~ /CustomTool_v1\.0;busco_v[^;]+/ },
-                { assert !workflow.trace.tasks().any { it.name =~ /EUKCC|GUNZIP_FASTA|DB_UNTAR/ } },
+                { assert !workflow.trace.tasks().any { it.name =~ /EUKCC|DB_UNTAR/ } },
                 { assert workflow.trace.tasks().any { it.name.contains('BUSCO_BUSCO') } }
             )
         }
@@ -206,7 +205,7 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.out.stats.size() == 0 },
                 // no eukaryotes - eukaryotic steps must not run
-                { assert !workflow.trace.tasks().any { it.name =~ /EUKCC|BUSCO|DB_UNTAR|GUNZIP_FASTA/ } }
+                { assert !workflow.trace.tasks().any { it.name =~ /EUKCC|BUSCO|DB_UNTAR/ } }
             )
         }
 

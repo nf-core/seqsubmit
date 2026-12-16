@@ -18,7 +18,6 @@ keywords:
 components:
   - busco/busco
   - untar
-  - gunzip
   - eukcc/single
 input:
   - ch_fasta:

@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- `EUKARYOTIC_GENOME_EVALUATION`: FASTA files are no longer decompressed with `GUNZIP` before `EUKCC_SINGLE`, which reads gzipped FASTA directly
+
 - [#143](https://github.com/nf-core/seqsubmit/pull/143)
   - Resolved https://github.com/nf-core/seqsubmit/issues/130: metatranscriptome assemblies (`assembly_type: metatranscriptome`) are now submitted with the Webin-CLI `transcriptome` context instead of `genome`
   - The Webin-CLI context is set in `conf/modules.config` (`ext.args` of `ENA_WEBIN_CLI_WRAPPER`) from `--mode` and `assembly_type`: `reads` for reads, `genome` for MAGs/bins and metagenome assemblies, `transcriptome` for metatranscriptome assemblies; `ENA_WEBIN_CLI_WRAPPER` no longer takes a `webincli_context` input
