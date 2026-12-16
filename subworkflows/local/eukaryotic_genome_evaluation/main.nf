@@ -155,7 +155,7 @@ workflow EUKARYOTIC_GENOME_EVALUATION {
         .collectFile(
             name: "${params.outdir}/${params.mode}/not_assigned_quality_genomes.tsv",
             newLine: true,
-            seed: "sample\tcompleteness\tcontamination\tstats_generation_software\n"
+            seed: "sample\tcompleteness\tcontamination\tstats_generation_software"
         )
 
     emit:

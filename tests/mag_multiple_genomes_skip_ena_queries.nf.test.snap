@@ -1,7 +1,7 @@
 {
     "-profile test_mag_multiple_genomes_skip_ena_queries": {
         "content": [
-            22,
+            21,
             {
                 "BARRNAP": {
                     "barrnap": 0.9
@@ -42,9 +42,6 @@
                 },
                 "FALINT": {
                     "falint": "1.2.0"
-                },
-                "GUNZIP_FASTA": {
-                    "gunzip": 1.13
                 },
                 "STANDARDISE_FASTA_EXTENSION": {
                     "bash": "5.2.37(1)-release"
@@ -108,20 +105,20 @@
                 "pipeline_info/nf_core_seqsubmit_software_mqc_versions.yml"
             ],
             [
-                "invalid_fastas.tsv:md5,8e3efcafacb0f0b78d537052ae1d18e9",
+                "invalid_fastas.tsv:md5,2f6ca8aaeb0b288c9d126a18e04c5a44",
                 "no_coverage_and_rna_single_reads_prok.depth.tsv:md5,3791d9be880cbfacbc527e47623e3c9a",
                 "no_coverage_and_rna_single_reads_prok_bac.gff:md5,468c2be7060d743f95295f1ecf751e19",
                 "no_coverage_and_rna_single_reads_prok.tsv:md5,55ef27998a528dd2f97f761becd7e4ea",
-                "no_rna_and_quality_euk_euk.gff:md5,df19e1b84ba6f691d20c72b397c88abf",
-                "no_rna_and_quality_euk.tsv:md5,c25fc4300128fd12085daaad6421bc8b",
+                "no_rna_and_quality_euk_euk.gff:md5,06bec787a51cb8a2828871f5ac4a395e",
+                "no_rna_and_quality_euk.tsv:md5,90ae5bd0a84840fa4a72949f9c72a06a",
                 "no_taxonomy_prok.bin2classification.txt:md5,e24c109efe807c7044a866999fd736f1",
                 "no_taxonomy_prok.txt:md5,0f2082d3e397fd630d605dd60993b131",
-                "genomes_metadata.tsv:md5,793ebe772dc0d24893344a1be2ee3f64",
+                "genomes_metadata.tsv:md5,94bb5f932c8d98bd453b5bc90027001a",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
-                "multiqc_genome_metadata.txt:md5,c2059b78a59db5e1b6d4529136e3cef8"
+                "multiqc_genome_metadata.txt:md5,de42e08794b815b041c289e203465a52"
             ]
         ],
-        "timestamp": "2026-11-11T18:25:45.423834846",
+        "timestamp": "2026-12-17T16:16:53.280210501",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.4"
