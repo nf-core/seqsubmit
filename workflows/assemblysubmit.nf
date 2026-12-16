@@ -242,7 +242,7 @@ workflow ASSEMBLYSUBMIT {
         }
         .collectFile(
             name: 'assemblies_metadata.tsv',
-            seed: "Assembly\tRuns\tCoverage\tAssembler\tVersion\tFilepath\tSample\tLibrary",
+            seed: "Assembly\tRuns\tCoverage\tAssembler\tVersion\tFilepath\tSample\tLibrary\tPlatform",
             newLine: true,
             sort: true
         )

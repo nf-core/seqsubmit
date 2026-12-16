@@ -31,7 +31,7 @@ TEST_SUBMIT_URL = "https://wwwdev.ebi.ac.uk/ena/submit/drop-box/submit/"
 PROD_SUBMIT_URL = "https://www.ebi.ac.uk/ena/submit/drop-box/submit/"
 
 INSDC_BIOSAMPLE_ACCESSION_REGEX = re.compile(
-    r"^SAM(N|D|E|EA)[0-9]{7,8}$"
+    r"^SAM(N|D|E|EA)[0-9]{7,}$"
 )
 INSDC_SECONDARY_SAMPLE_ACCESSION_REGEX = re.compile(
     r"^(E|D|S)RS[0-9]{6,}$"

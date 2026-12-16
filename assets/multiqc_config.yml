@@ -64,6 +64,8 @@ custom_data:
         title: "Sample"
       Library:
         title: "Library"
+      Platform:
+        title: "Platform"
 
   genome_metadata:
     id: "genome_metadata"

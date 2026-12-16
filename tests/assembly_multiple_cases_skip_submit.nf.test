@@ -40,15 +40,15 @@ nextflow_pipeline {
                 {
                     // Published metadata CSV: one row per assembly (order depends on task completion)
                     def lines = path("$outputDir/metagenomic_assemblies/upload/assemblies_metadata.csv").readLines()
-                    assert lines[0] == "Runs,Coverage,Assembler,Version,Filepath,Sample,Library"
+                    assert lines[0] == "Runs,Coverage,Assembler,Version,Filepath,Sample,Library,Platform"
                     def rows = lines.drop(1).findAll { it.trim() }
                     assert rows.size() == 4
                     // Replace registered sample accessions with a placeholder before comparing
                     assert rows.collect { it.replaceAll(/,ERS\d+,/, ',<ERS>,') }.sort() == [
-                        '"ERR000001",0.6311851104715869,SPAdes,3.15,genome.fna.gz,,metagenome',
-                        '"ERR000001",1.2628229464918617,SPAdes,3.15,genome.fna.gz,,metagenome',
-                        '"SRR3183850,SRR3183951",1.263635324935214,SPAdes,3.15,genome.fna.gz,<ERS>,metagenome',
-                        '"SRR3183850,SRR3183951",45.5,SPAdes,3.15,genome.fna.gz,<ERS>,metagenome'
+                        '"ERR000001",0.6311851104715869,SPAdes,3.15,genome.fna.gz,"",metagenome,""',
+                        '"ERR000001",1.2628229464918617,SPAdes,3.15,genome.fna.gz,"",metagenome,""',
+                        '"SRR3183850,SRR3183951",1.263635324935214,SPAdes,3.15,genome.fna.gz,<ERS>,metagenome,',
+                        '"SRR3183850,SRR3183951",45.5,SPAdes,3.15,genome.fna.gz,<ERS>,metagenome,'
                     ]
                 },
                 {
@@ -59,7 +59,7 @@ nextflow_pipeline {
                         [(fields[0]): fields]
                     }
                     assert rows.keySet() == ["coassembly_sample", "no_coverage_paired_reads", "no_coverage_paired_reads_coassembly", "no_coverage_single_reads"] as Set
-                    // Columns: ID, Runs, Coverage, Assembler, Version, Filepath, Sample, Library
+                    // Columns: ID, Runs, Coverage, Assembler, Version, Filepath, Sample, Library, Platform
                     assert rows["coassembly_sample"][1] == "SRR3183850,SRR3183951"
                     assert rows["no_coverage_paired_reads_coassembly"][1] == "SRR3183850,SRR3183951"
                     assert rows["no_coverage_paired_reads"][1] == "ERR000001"
