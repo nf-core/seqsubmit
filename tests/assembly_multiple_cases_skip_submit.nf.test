@@ -42,31 +42,35 @@ nextflow_pipeline {
                     def lines = path("$outputDir/metagenomic_assemblies/upload/assemblies_metadata.csv").readLines()
                     assert lines[0] == "Runs,Coverage,Assembler,Version,Filepath,Sample,Library,Platform"
                     def rows = lines.drop(1).findAll { it.trim() }
-                    assert rows.size() == 4
+                    assert rows.size() == 5
                     // Replace registered sample accessions with a placeholder before comparing
                     assert rows.collect { it.replaceAll(/,ERS\d+,/, ',<ERS>,') }.sort() == [
                         '"ERR000001",0.6311851104715869,SPAdes,3.15,genome.fna.gz,"",metagenome,""',
                         '"ERR000001",1.2628229464918617,SPAdes,3.15,genome.fna.gz,"",metagenome,""',
                         '"SRR3183850,SRR3183951",1.263635324935214,SPAdes,3.15,genome.fna.gz,<ERS>,metagenome,',
-                        '"SRR3183850,SRR3183951",45.5,SPAdes,3.15,genome.fna.gz,<ERS>,metagenome,'
+                        '"SRR3183850,SRR3183951",45.5,SPAdes,3.15,genome.fna.gz,<ERS>,metagenome,',
+                        // No runs: linked to the virtual sample, platform comes from the samplesheet
+                        ',1.263635324935214,SPAdes,3.15,genome.fna.gz,<ERS>,metagenome,Illumina HiSeq 2500'
                     ]
                 },
                 {
-                    // MultiQC table: all 4 assemblies present (keyed by assembly ID), runs kept in one column
+                    // MultiQC table: all 5 assemblies present (keyed by assembly ID), runs kept in one column
                     def lines = path("$outputDir/multiqc/multiqc_data/multiqc_assembly_metadata.txt").readLines()
                     def rows = lines.drop(1).findAll { it.trim() }.collectEntries { line ->
                         def fields = line.split('\t', -1)
                         [(fields[0]): fields]
                     }
-                    assert rows.keySet() == ["coassembly_sample", "no_coverage_paired_reads", "no_coverage_paired_reads_coassembly", "no_coverage_single_reads"] as Set
+                    assert rows.keySet() == ["coassembly_sample_accessions", "coassembly_with_coverage", "no_coverage_paired_reads", "no_coverage_paired_reads_coassembly", "no_coverage_single_reads"] as Set
                     // Columns: ID, Runs, Coverage, Assembler, Version, Filepath, Sample, Library, Platform
-                    assert rows["coassembly_sample"][1] == "SRR3183850,SRR3183951"
+                    assert rows["coassembly_with_coverage"][1] == "SRR3183850,SRR3183951"
                     assert rows["no_coverage_paired_reads_coassembly"][1] == "SRR3183850,SRR3183951"
+                    assert rows["coassembly_sample_accessions"][1] == ""
                     assert rows["no_coverage_paired_reads"][1] == "ERR000001"
                     assert rows["no_coverage_single_reads"][1] == "ERR000001"
                     // Co-assemblies get a registered virtual sample, single assemblies keep it empty
-                    assert rows["coassembly_sample"][6] ==~ /ERS\d+/
+                    assert rows["coassembly_with_coverage"][6] ==~ /ERS\d+/
                     assert rows["no_coverage_paired_reads_coassembly"][6] ==~ /ERS\d+/
+                    assert rows["coassembly_sample_accessions"][6] ==~ /ERS\d+/
                     assert rows["no_coverage_paired_reads"][6] == ""
                     assert rows["no_coverage_single_reads"][6] == ""
                 }

@@ -1,7 +1,7 @@
 {
     "-profile test_assembly_complete_metadata_existing_study": {
         "content": [
-            7,
+            11,
             {
                 "CONCAT_ACCESSIONS": {
                     "coreutils": 9.4,
@@ -38,6 +38,7 @@
                 "metagenomic_assemblies/upload/assemblies_metadata.csv",
                 "metagenomic_assemblies/upload/manifests",
                 "metagenomic_assemblies/upload/manifests/complete_metadata.manifest",
+                "metagenomic_assemblies/upload/manifests/complete_metadata_sample_accession.manifest",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/llms-full.txt",
@@ -64,15 +65,15 @@
                 "pipeline_info/nf_core_seqsubmit_software_mqc_versions.yml"
             ],
             [
-                "assemblies_metadata.csv:md5,2bbd1f36c146e75814624cbd684b3a90",
-                "multiqc_assembly_metadata.txt:md5,b6ef237f3d3c652a87f759ca452df2df",
+                "assemblies_metadata.csv:md5,eb9dd71a00a1d9cc04bea6290232de95",
+                "multiqc_assembly_metadata.txt:md5,199428bcd25de29f065a648bdf4a9d0e",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f"
             ]
         ],
-        "timestamp": "2026-10-16T11:08:01.267709",
+        "timestamp": "2026-12-16T16:35:17.939332",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.1"
         }
     }
 }
