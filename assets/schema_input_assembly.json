@@ -88,7 +88,7 @@
                 "anyOf": [
                     {
                         "type": "string",
-                        "pattern": "^(SAM(N|D|E|EA)[0-9]+|[EDS]RS[0-9]+)(;(SAM(N|D|E|EA)[0-9]+|[EDS]RS[0-9]+))*$"
+                        "pattern": "^(SAM(N|D|E|EA)|[EDS]RS)[0-9]{6,}(;(SAM(N|D|E|EA)|[EDS]RS)[0-9]{6,})*$"
                     },
                     {
                         "type": "string",

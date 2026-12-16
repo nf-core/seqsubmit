@@ -30,8 +30,9 @@ SAMPLE_METADATA_FIELDS = ["country", "collection_date", "tax_id", "scientific_na
 TEST_SUBMIT_URL = "https://wwwdev.ebi.ac.uk/ena/submit/drop-box/submit/"
 PROD_SUBMIT_URL = "https://www.ebi.ac.uk/ena/submit/drop-box/submit/"
 
+# Keep in sync with sample_accession in assets/schema_input_assembly.json
 INSDC_BIOSAMPLE_ACCESSION_REGEX = re.compile(
-    r"^SAM(N|D|E|EA)[0-9]{7,}$"
+    r"^SAM(N|D|E|EA)[0-9]{6,}$"
 )
 INSDC_SECONDARY_SAMPLE_ACCESSION_REGEX = re.compile(
     r"^(E|D|S)RS[0-9]{6,}$"
