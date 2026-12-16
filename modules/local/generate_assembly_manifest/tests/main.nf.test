@@ -65,6 +65,115 @@ nextflow_process {
         )}
     }
 
+    test("GENERATE_ASSEMBLY_MANIFEST - metatranscriptome without coverage") {
+
+        // assembly_uploader >= 1.3.8: Library 'metatranscriptome' gives ASSEMBLY_TYPE 'metatranscriptome',
+        // Coverage is optional for metatranscriptomes and COVERAGE is never written for them
+
+        when {
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'test' ],
+                    file(params.pipelines_testdata_base_path + "/test_data/assembly/contigs.fasta.gz", checkIfExists: true),
+                    // Filepath in the CSV is the staged FASTA name (contigs.fasta.gz)
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_data.csv", checkIfExists: true)
+                ])
+                input[1] = "PRJ12345"
+                input[2] = false
+                input[3] = true
+                input[4] = false
+                """
+            }
+        }
+
+        then {
+        assert process.success
+        // JSON (*.manifest.json) or text (*.manifest) manifest -> [KEY, value] pairs
+        def manifest = path(process.out.manifest[0][1])
+        def fields = manifest.toString().endsWith('.manifest.json')
+            ? new groovy.json.JsonSlurper().parseText(manifest.text).collect { key, value ->
+                [ key.toUpperCase(), value instanceof Map ? value.value.toString() : value.toString() ]
+            }
+            : manifest.readLines().findAll { line -> line.trim() }.collect { line ->
+                def cols = line.split('\t', 2)
+                [ cols[0], cols.size() > 1 ? cols[1] : '' ]
+            }
+        def values = fields.collectEntries { key, value -> [ (key): value ] }
+        // ASSEMBLYNAME has a timestamp-based hash in test mode and FASTA a work directory path: drop/shorten them
+        def manifestLines = fields
+            .findAll { key, _value -> key != 'ASSEMBLYNAME' }
+            .collect { key, value -> key == 'FASTA' ? "FASTA\t" + value.tokenize('/')[-1] : "${key}\t${value}".toString() }
+        assertAll(
+            { assert snapshot(manifestLines).match() },
+            { assert process.out.manifest.size() == 1 },
+            {
+                assert values.ASSEMBLY_TYPE == 'metatranscriptome'
+                assert !values.containsKey('COVERAGE')
+                assert values.SAMPLE == 'SAMEA7687881'
+                assert values.STUDY == 'PRJ12345'
+                assert values.RUN_REF == 'ERR4918394'
+                assert values.PROGRAM == 'metaSPADES v3.12.1'
+                // optional fields are not written when the columns are missing
+                assert ['MINGAPLENGTH', 'MOLECULETYPE', 'DESCRIPTION', 'TPA'].every { key -> !values.containsKey(key) }
+            }
+        )}
+    }
+
+    test("GENERATE_ASSEMBLY_MANIFEST - optional fields") {
+
+        // assembly_uploader >= 1.3.8: MinGapLength, MoleculeType and Description columns are written
+        // to the manifest as MINGAPLENGTH, MOLECULETYPE and DESCRIPTION
+
+        when {
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'test' ],
+                    file(params.pipelines_testdata_base_path + "/test_data/assembly/contigs.fasta.gz", checkIfExists: true),
+                    // Filepath in the CSV is the staged FASTA name (contigs.fasta.gz)
+                    file("${moduleDir}/tests/fixtures/optional_fields_data.csv", checkIfExists: true)
+                ])
+                input[1] = "PRJ12345"
+                input[2] = false
+                input[3] = true
+                input[4] = false
+                """
+            }
+        }
+
+        then {
+        assert process.success
+        // JSON (*.manifest.json) or text (*.manifest) manifest -> [KEY, value] pairs
+        def manifest = path(process.out.manifest[0][1])
+        def fields = manifest.toString().endsWith('.manifest.json')
+            ? new groovy.json.JsonSlurper().parseText(manifest.text).collect { key, value ->
+                [ key.toUpperCase(), value instanceof Map ? value.value.toString() : value.toString() ]
+            }
+            : manifest.readLines().findAll { line -> line.trim() }.collect { line ->
+                def cols = line.split('\t', 2)
+                [ cols[0], cols.size() > 1 ? cols[1] : '' ]
+            }
+        def values = fields.collectEntries { key, value -> [ (key): value ] }
+        // ASSEMBLYNAME has a timestamp-based hash in test mode and FASTA a work directory path: drop/shorten them
+        def manifestLines = fields
+            .findAll { key, _value -> key != 'ASSEMBLYNAME' }
+            .collect { key, value -> key == 'FASTA' ? "FASTA\t" + value.tokenize('/')[-1] : "${key}\t${value}".toString() }
+        assertAll(
+            { assert snapshot(manifestLines).match() },
+            { assert process.out.manifest.size() == 1 },
+            {
+                assert values.ASSEMBLY_TYPE == 'primary metagenome'
+                assert values.COVERAGE == '20.0'
+                assert values.MINGAPLENGTH == '10'
+                assert values.MOLECULETYPE == 'genomic DNA'
+                // CSV-quoted value with a comma is written as one field
+                assert values.DESCRIPTION == 'Lake water metagenome, test assembly'
+                assert values.RUN_REF == 'ERR4918394'
+            }
+        )}
+    }
+
     test("GENERATE_ASSEMBLY_MANIFEST completes with expected outputs - stub") {
 
         options "-stub"
