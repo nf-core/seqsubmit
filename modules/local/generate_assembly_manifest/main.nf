@@ -5,7 +5,7 @@ process GENERATE_ASSEMBLY_MANIFEST {
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/assembly_uploader:1.3.8--pyhdfd78af_0':
-        'quay.io/biocontainers/assembly-uploader:1.3.8--pyhdfd78af_0' }"
+        'quay.io/biocontainers/assembly_uploader:1.3.8--pyhdfd78af_0' }"
 
     input:
     tuple val(meta), path(assembly_fasta), path(data_csv)
