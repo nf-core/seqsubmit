@@ -18,7 +18,7 @@
                     "falint": "1.2.0"
                 },
                 "GENERATE_ASSEMBLY_MANIFEST": {
-                    "assembly_uploader": "1.3.6"
+                    "assembly_uploader": "1.3.8"
                 },
                 "REGISTER_COASSEMBLY_SAMPLE": {
                     "python": "3.14.4",
