@@ -1,7 +1,7 @@
 {
     "-profile test_assembly_multiple_cases_skip_submit": {
         "content": [
-            19,
+            24,
             {
                 "CONCAT_METADATA": {
                     "coreutils": 9.4,
@@ -31,6 +31,9 @@
             },
             [
                 "metagenomic_assemblies",
+                "metagenomic_assemblies/coassembly_sample_accessions",
+                "metagenomic_assemblies/coassembly_sample_accessions/coverage",
+                "metagenomic_assemblies/coassembly_sample_accessions/coverage/coassembly_sample_accessions.depth.tsv",
                 "metagenomic_assemblies/invalid_fastas.tsv",
                 "metagenomic_assemblies/no_coverage_paired_reads",
                 "metagenomic_assemblies/no_coverage_paired_reads/coverage",
@@ -44,7 +47,8 @@
                 "metagenomic_assemblies/upload",
                 "metagenomic_assemblies/upload/assemblies_metadata.csv",
                 "metagenomic_assemblies/upload/manifests",
-                "metagenomic_assemblies/upload/manifests/coassembly_sample.manifest",
+                "metagenomic_assemblies/upload/manifests/coassembly_sample_accessions.manifest",
+                "metagenomic_assemblies/upload/manifests/coassembly_with_coverage.manifest",
                 "metagenomic_assemblies/upload/manifests/no_coverage_paired_reads.manifest",
                 "metagenomic_assemblies/upload/manifests/no_coverage_paired_reads_coassembly.manifest",
                 "metagenomic_assemblies/upload/manifests/no_coverage_single_reads.manifest",
@@ -70,17 +74,18 @@
                 "pipeline_info/nf_core_seqsubmit_software_mqc_versions.yml"
             ],
             [
-                "invalid_fastas.tsv:md5,8e3efcafacb0f0b78d537052ae1d18e9",
+                "coassembly_sample_accessions.depth.tsv:md5,6e61f10c995d45b15f33d572d773e80e",
+                "invalid_fastas.tsv:md5,2f6ca8aaeb0b288c9d126a18e04c5a44",
                 "no_coverage_paired_reads.depth.tsv:md5,ed807966913ebeec8b3face8e30317ed",
                 "no_coverage_paired_reads_coassembly.depth.tsv:md5,6e61f10c995d45b15f33d572d773e80e",
                 "no_coverage_single_reads.depth.tsv:md5,7d71e53c7424f930cee76eee9fa91b04",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f"
             ]
         ],
-        "timestamp": "2026-11-12T11:34:38.501085",
+        "timestamp": "2026-12-16T16:37:53.15202",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.4"
+            "nextflow": "26.04.1"
         }
     }
 }
