@@ -4,8 +4,8 @@ process GENERATE_ASSEMBLY_MANIFEST {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/assembly_uploader:1.3.6--pyhdfd78af_0':
-        'quay.io/biocontainers/assembly_uploader:1.3.6--pyhdfd78af_0' }"
+        'https://depot.galaxyproject.org/singularity/assembly_uploader:1.3.8--pyhdfd78af_0':
+        'quay.io/biocontainers/assembly_uploader:1.3.8--pyhdfd78af_0' }"
 
     input:
     tuple val(meta), path(assembly_fasta), path(data_csv)
@@ -15,7 +15,9 @@ process GENERATE_ASSEMBLY_MANIFEST {
     val(is_private)
 
     output:
-    tuple val(meta), path("${assembly_study}_upload/*.manifest") , emit: manifest
+    // assembly_uploader >= 1.3.8 writes JSON manifests (*.manifest.json) by default,
+    // and text manifests (*.manifest) with --create-text-manifest (or in versions < 1.3.8)
+    tuple val(meta), path("${assembly_study}_upload/*.manifest{,.json}"), emit: manifest
     tuple val("${task.process}"), val('assembly_uploader'), eval("assembly_manifest --version | sed 's/assembly_uploader //'"), topic: versions
 
     when:
@@ -42,8 +44,9 @@ process GENERATE_ASSEMBLY_MANIFEST {
     stub:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def manifest_suffix = args.contains('--create-text-manifest') ? '.manifest' : '.manifest.json'
     """
     mkdir ${assembly_study}_upload/
-    touch ${assembly_study}_upload/test.manifest
+    touch ${assembly_study}_upload/test${manifest_suffix}
     """
 }

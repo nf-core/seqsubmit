@@ -49,7 +49,11 @@ output:
         e.g. [ id:'test', single_end:false ]
   - manifest:
       type: file
-      description: Manifest file required for submission with webin-cli.
+      description: |
+        Manifest file required for submission with webin-cli, named after the first 12 characters
+        of the assembly MD5. JSON (`*.manifest.json`, default in assembly_uploader >= 1.3.8) or
+        tab-separated text (`*.manifest`, with `--create-text-manifest` in `ext.args` or assembly_uploader < 1.3.8).
+      pattern: "*_upload/*.manifest{,.json}"
 
 authors:
   - "@fxquah"

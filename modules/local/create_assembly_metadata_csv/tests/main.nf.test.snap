@@ -12,7 +12,7 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-                        "test_sample_assembly_metadata.csv:md5,000897a94b9f0873867fa463790583f2"
+                        "test_sample_assembly_metadata.csv:md5,aea26cf268f0b5a3a216b10a6bb74f8e"
                     ]
                 ],
                 "1": [
@@ -32,15 +32,65 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-                        "test_sample_assembly_metadata.csv:md5,000897a94b9f0873867fa463790583f2"
+                        "test_sample_assembly_metadata.csv:md5,aea26cf268f0b5a3a216b10a6bb74f8e"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-29T15:18:32.564715",
+        "timestamp": "2026-12-15T23:04:45.634838",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nextflow": "26.10.4"
+        }
+    },
+    "test_create_assembly_metadata_csv - optional manifest fields": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test_optional",
+                            "run_accession": "ERR123456",
+                            "coverage": 50.5,
+                            "assembler": "metaspades",
+                            "assembler_version": "3.15.5",
+                            "assembly_type": "metagenome",
+                            "min_gap_length": 10,
+                            "molecule_type": "genomic DNA",
+                            "description": "Assembly of \"sample A\", lake water: $HOME and `ls` stay literal"
+                        },
+                        "test_optional_assembly_metadata.csv:md5,a28e7ed8eae4457389dc8f972370422f"
+                    ]
+                ],
+                "1": [
+                    [
+                        "CREATE_ASSEMBLY_METADATA_CSV",
+                        "bash",
+                        "5.2.37(1)-release"
+                    ]
+                ],
+                "csv": [
+                    [
+                        {
+                            "id": "test_optional",
+                            "run_accession": "ERR123456",
+                            "coverage": 50.5,
+                            "assembler": "metaspades",
+                            "assembler_version": "3.15.5",
+                            "assembly_type": "metagenome",
+                            "min_gap_length": 10,
+                            "molecule_type": "genomic DNA",
+                            "description": "Assembly of \"sample A\", lake water: $HOME and `ls` stay literal"
+                        },
+                        "test_optional_assembly_metadata.csv:md5,a28e7ed8eae4457389dc8f972370422f"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T23:04:51.974242",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.4"
         }
     },
     "test_create_assembly_metadata_csv - stub": {

@@ -1,0 +1,53 @@
+{
+    "valid metatranscriptome - gzipped": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "valid",
+                        "assembly_type": "metatranscriptome"
+                    },
+                    "valid.success.log:md5,ab4364a6729269fbc851c84f3a1f69db"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-15T22:40:42.515986",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.4"
+        }
+    },
+    "valid metatranscriptome - stub": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "valid",
+                        "assembly_type": "metatranscriptome"
+                    },
+                    "valid.success.log:md5,b60d58c21e2d7009e12a983412701a0c"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-15T22:40:54.852879",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.4"
+        }
+    },
+    "invalid metatranscriptome - one sequence per rule": {
+        "content": [
+            [
+                "metatranscriptome_rules_failed_too_short",
+                "metatranscriptome_rules_failed_too_many_n",
+                "metatranscriptome_rules_failed_long_n_run",
+                "metatranscriptome_rules_failed_terminal_n"
+            ]
+        ],
+        "timestamp": "2026-12-15T22:40:48.315421",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.4"
+        }
+    }
+}

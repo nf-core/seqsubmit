@@ -37,6 +37,44 @@ nextflow_process {
 
     }
 
+    test("test_create_assembly_metadata_csv - optional manifest fields") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [
+                        id: 'test_optional',
+                        run_accession: 'ERR123456',
+                        coverage: 50.5,
+                        assembler: 'metaspades',
+                        assembler_version: '3.15.5',
+                        assembly_type: 'metagenome',
+                        min_gap_length: 10,
+                        molecule_type: 'genomic DNA',
+                        description: 'Assembly of "sample A", lake water: \$HOME and `ls` stay literal'
+                    ],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/viralrecon/genome/NC_045512.2/GCF_009858895.2_ASM985889v3_genomic.200409.fna.gz')
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                {
+                    def lines = path(process.out.csv[0][1]).readLines()
+                    assert lines[0] == 'Runs,Coverage,Assembler,Version,Filepath,Sample,Library,MinGapLength,MoleculeType,Description'
+                    // description is CSV-quoted (it has a comma), inner quotes doubled, no shell expansion
+                    assert lines[1] == '"ERR123456",50.5,metaspades,3.15.5,GCF_009858895.2_ASM985889v3_genomic.200409.fna.gz,,metagenome,10,genomic DNA,"Assembly of ""sample A"", lake water: $HOME and `ls` stay literal"'
+                },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
     test("test_create_assembly_metadata_csv - stub") {
 
         options "-stub"
