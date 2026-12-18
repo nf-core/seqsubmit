@@ -1,7 +1,7 @@
 {
     "-profile test_assembly_complete_metadata": {
         "content": [
-            7,
+            8,
             {
                 "CONCAT_ACCESSIONS": {
                     "coreutils": 9.4,
@@ -20,12 +20,15 @@
                     "falint": "1.2.0"
                 },
                 "GENERATE_ASSEMBLY_MANIFEST": {
-                    "assembly_uploader": "1.3.5"
+                    "assembly_uploader": "1.3.6"
+                },
+                "REGISTERSTUDY": {
+                    "mgnify-pipelines-toolkit": "1.5.8"
                 },
                 "SUBMIT": {
-                    "ena-webin-cli": "9.0.3",
-                    "mgnify-pipelines-toolkit": "1.5.1",
-                    "python": "3.12.13"
+                    "ena-webin-cli": "11.0.0",
+                    "mgnify-pipelines-toolkit": "1.5.8",
+                    "python": "3.12.16"
                 },
                 "Workflow": {
                     "nf-core/seqsubmit": "v1.0.0"
@@ -33,13 +36,11 @@
             },
             [
                 "metagenomic_assemblies",
-                "metagenomic_assemblies/complete_metadata",
-                "metagenomic_assemblies/complete_metadata/upload",
-                "metagenomic_assemblies/complete_metadata/upload/webin_cli",
-                "metagenomic_assemblies/complete_metadata/upload/webin_cli/complete_metadata_accessions.tsv",
                 "metagenomic_assemblies/upload",
                 "metagenomic_assemblies/upload/assemblies_accessions.tsv",
                 "metagenomic_assemblies/upload/assemblies_metadata.csv",
+                "metagenomic_assemblies/upload/manifests",
+                "metagenomic_assemblies/upload/manifests/complete_metadata.manifest",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/llms-full.txt",
@@ -66,8 +67,8 @@
                 "pipeline_info/nf_core_seqsubmit_software_mqc_versions.yml"
             ],
             [
-                "assemblies_metadata.csv:md5,8e4479dcf7b71a1e250789cd63bf0a6e",
-                "multiqc_assembly_metadata.txt:md5,18cd85bcbc295ab895d2568330fc7854",
+                "assemblies_metadata.csv:md5,98b1419c74815101cfacd3daf92a435a",
+                "multiqc_assembly_metadata.txt:md5,99b2bfa0b2001b6a1e1525a37adc2d18",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f"
             ]
         ],
@@ -75,6 +76,6 @@
             "nf-test": "0.9.2",
             "nextflow": "26.04.1"
         },
-        "timestamp": "2026-05-13T13:17:16.523674"
+        "timestamp": "2026-10-15T11:45:06.881317"
     }
 }

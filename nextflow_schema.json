@@ -64,30 +64,85 @@
             }
         },
         "taxonomy_assignment_options": {
-            "title": "Assigning NCBI taxonomy with CAT_pack",
+            "title": "Assigning NCBI taxonomy",
             "type": "object",
             "fa_icon": "fas fa-university",
-            "description": "CAT_pack required data",
+            "description": "Tool and databases used to assign NCBI taxonomy to MAGs/bins without NCBI_lineage in the samplesheet",
             "help_text": "Provide a path to pre-downloaded DB or DB id for automatic download",
             "properties": {
+                "taxonomy_tool": {
+                    "type": "string",
+                    "description": "Tool used to assign NCBI taxonomy to MAGs/bins without NCBI_lineage: `catpack` or `gtdbtk`. Use `gtdbtk` only if you do not expect eukaryotes in your MAGs/bins.",
+                    "help_text": "`catpack` (default) classifies each genome with CAT_pack (BAT) and works for all domains. `gtdbtk` classifies all genomes in a single GTDB-Tk `classify_wf` job and converts GTDB taxonomy to NCBI with `gtdb_to_ncbi_majority_vote.py`. GTDB-Tk classifies only bacteria and archaea, so use `gtdbtk` only if you do not expect eukaryotes in your MAGs/bins. The pipeline fails for genomes GTDB-Tk cannot classify: provide NCBI_lineage for them in the samplesheet or use `--taxonomy_tool catpack`.",
+                    "enum": ["catpack", "gtdbtk"],
+                    "default": "catpack",
+                    "fa_icon": "fas fa-tools"
+                },
+                "gtdbtk_db": {
+                    "type": "string",
+                    "format": "path",
+                    "exists": true,
+                    "pattern": "^(?!(?:https?|ftp)://)(?:.*\\.(?:tar\\.gz|tgz)|(?!.*\\.(?:gz|zip|tar|bz2|xz|zst|7z|rar)$).*)$",
+                    "errorMessage": "GTDB-Tk database must be a local (or cloud storage) folder or a `.tar.gz`/`.tgz` archive. URLs are not supported: download the database first.",
+                    "description": "GTDB-Tk reference database as an uncompressed folder or a `.tar.gz`/`.tgz` archive (local path, URLs are not supported). Required with `--taxonomy_tool gtdbtk`.",
+                    "help_text": "The database release must match the GTDB-Tk version used by the pipeline (GTDB-Tk 2.7.2, release 232). The database is large, so download it once before running the pipeline. Archives are extracted by the pipeline in every run, so we recommend extracting the database once and providing the folder.",
+                    "fa_icon": "fas fa-database"
+                },
+                "gtdbtk_ar53_metadata": {
+                    "type": "string",
+                    "format": "path",
+                    "pattern": "^.*\\.tsv(?:\\.gz)?$",
+                    "errorMessage": "GTDB archaeal metadata table must be a `.tsv` or `.tsv.gz` file (e.g. `ar53_metadata_r232.tsv.gz`).",
+                    "description": "GTDB archaeal metadata table (`ar53_metadata_r*.tsv.gz`, local path or URL) used to convert GTDB taxonomy to NCBI. Must match the GTDB-Tk database release. File can be found https://data.gtdb.aau.ecogenomic.org/releases/releaseXXX/*/ar53_metadata_rXXX.tsv.gz.",
+                    "default": "https://data.gtdb.aau.ecogenomic.org/releases/release232/232.0/ar53_metadata_r232.tsv.gz",
+                    "fa_icon": "fas fa-file-alt"
+                },
+                "gtdbtk_bac120_metadata": {
+                    "type": "string",
+                    "format": "path",
+                    "pattern": "^.*\\.tsv(?:\\.gz)?$",
+                    "errorMessage": "GTDB bacterial metadata table must be a `.tsv` or `.tsv.gz` file (e.g. `bac120_metadata_r232.tsv.gz`).",
+                    "description": "GTDB bacterial metadata table (`bac120_metadata_r*.tsv.gz`, local path or URL) used to convert GTDB taxonomy to NCBI. Must match the GTDB-Tk database release. File can be found https://data.gtdb.aau.ecogenomic.org/releases/releaseXXX/*/bac120_metadata_rXXX.tsv.gz.",
+                    "default": "https://data.gtdb.aau.ecogenomic.org/releases/release232/232.0/bac120_metadata_r232.tsv.gz",
+                    "fa_icon": "fas fa-file-alt"
+                },
                 "cat_db": {
-                    "format": "file-path",
-                    "description": "Path to local CAT_pack DB",
+                    "type": "string",
+                    "format": "path",
+                    "exists": true,
+                    "pattern": "^(?:.*\\.tar\\.gz|(?!(?:https?|ftp)://)(?!.*\\.(?:gz|tgz|zip|tar|bz2|xz|zst|7z|rar)$).*)$",
+                    "errorMessage": "CAT_pack database must be a folder or a `.tar.gz` archive (local path or URL). A URL must point to a `.tar.gz` archive.",
+                    "description": "CAT_pack database as an uncompressed folder or a `.tar.gz` archive (local path or URL). Used only with `--taxonomy_tool catpack`. If omitted, the database is downloaded and built during the run.",
                     "help_text": "Database should be pre-downloaded using CATpack commands. The folder with database should contain sub-folders 'db' with files .dmnd, .fastaid2LCAtaxid, .taxids_with_multiple_offspring, etc, as well as subfolder 'tax' that should contain taxonomy files like .dmp, .taxdump.tar.gz, .prot.accession2taxid.FULL.gz, etc",
                     "fa_icon": "fas fa-users-cog"
                 }
-            }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": { "taxonomy_tool": { "const": "gtdbtk" } },
+                        "required": ["taxonomy_tool"]
+                    },
+                    "then": {
+                        "required": ["gtdbtk_db", "gtdbtk_ar53_metadata", "gtdbtk_bac120_metadata"]
+                    }
+                }
+            ]
         },
-        "genome_evaluation_options": {
-            "title": "Evaluation options",
+        "genome_evaluation_options_proks": {
+            "title": "Prokaryotic genome evaluation options",
             "type": "object",
             "fa_icon": "fas fa-university",
-            "description": "Parameters used to run Checkm2",
-            "help_text": "These options are used to run Checkm2 that will calculate completeness and contamination of genome if those were not provided as input",
+            "description": "Parameters used to run CheckM2 on prokaryotic genomes",
+            "help_text": "These options are used to run CheckM2, which calculates completeness and contamination of prokaryotic (bacterial and archaeal) genomes if those values were not provided in the samplesheet.",
             "properties": {
                 "checkm2_db": {
+                    "type": "string",
                     "format": "file-path",
-                    "description": "Path to pre-downloaded CheckM2 database. If omitted, downloads the version set by `--checkm2_db_download_id`",
+                    "exists": true,
+                    "pattern": "^.*\\.dmnd$",
+                    "errorMessage": "CheckM2 database must be the DIAMOND database file (`*.dmnd`, e.g. `uniref100.KO.1.dmnd`).",
+                    "description": "Path to pre-downloaded CheckM2 database file (`*.dmnd`). If omitted, downloads the version set by `--checkm2_db_download_id`",
                     "fa_icon": "fas fa-users-cog"
                 },
                 "checkm2_db_download_id": {
@@ -95,6 +150,54 @@
                     "description": "Zenodo ID for CheckM2 database download",
                     "default": 14897628,
                     "fa_icon": "fas fa-users-cog"
+                }
+            }
+        },
+        "genome_evaluation_options_euks": {
+            "title": "Eukaryotic genome evaluation options",
+            "type": "object",
+            "fa_icon": "fas fa-university",
+            "description": "Parameters used to run EukCC and BUSCO on eukaryotic genomes",
+            "help_text": "These options are used to calculate completeness and contamination of eukaryotic genomes if those values were not provided in the samplesheet. By default, EukCC calculates both completeness and contamination. With `--eukaryotic_completeness_tool busco`, completeness is calculated by BUSCO, and contamination is calculated by EukCC (or taken from the samplesheet if provided).",
+            "properties": {
+                "busco_db": {
+                    "type": "string",
+                    "description": "BUSCO `*_odb10` or `*_odb12` lineage dataset as an uncompressed folder or a `.tar.gz`/`.tgz` archive (local path or URL), e.g. `https://busco-data.ezlab.org/v5/data/lineages/eukaryota_odb10.2024-01-08.tar.gz`. A folder is expected to contain a `lineages` subfolder with the lineage dataset, e.g. `lineages/eukaryota_odb10`. If provided, BUSCO runs in offline mode. If omitted, BUSCO downloads the lineage set by `--busco_db_lineage` during the run (requires an internet connection). Used only with `--eukaryotic_completeness_tool busco`.",
+                    "format": "path",
+                    "exists": true,
+                    "pattern": "^(?:.*\\.(?:tar\\.gz|tgz)|(?!(?:https?|ftp)://)(?!.*\\.(?:gz|zip|tar|bz2|xz|zst|7z|rar)$).*)$",
+                    "errorMessage": "BUSCO database must be a folder or a `.tar.gz`/`.tgz` archive (local path or URL). A URL must point to a `.tar.gz`/`.tgz` archive."
+                },
+                "busco_db_lineage": {
+                    "type": "string",
+                    "description": "Name of the BUSCO `*_odb10` or `*_odb12` lineage to check eukaryotic genomes against (e.g. `eukaryota_odb10`), or `auto`, `auto_prok`, `auto_euk` for automatic lineage selection. When used with `--busco_db`, it should correspond to the lineage supplied there. Without `--busco_db`, the lineage is downloaded during the run (requires an internet connection). Used only with `--eukaryotic_completeness_tool busco`.",
+                    "pattern": "(.*_odb(10|12))|auto(_prok|_euk)?$",
+                    "default": "auto_euk"
+                },
+                "save_busco_db": {
+                    "type": "boolean",
+                    "description": "Save BUSCO lineage datasets downloaded during the run (when `--busco_db` is not provided) to the output directory. Useful for reproducibility, as BUSCO datasets are frequently updated and old versions do not always remain accessible. Used only with `--eukaryotic_completeness_tool busco`.",
+                    "default": false
+                },
+                "busco_clean": {
+                    "type": "boolean",
+                    "description": "Remove BUSCO intermediate files after each run. BUSCO creates a large number of intermediate files, which may cause problems on clusters with file number limits, particularly with many MAGs/bins. Used only with `--eukaryotic_completeness_tool busco`.",
+                    "default": true
+                },
+                "eukcc_db": {
+                    "type": "string",
+                    "description": "EukCC database as an uncompressed folder or a `.tar.gz`/`.tgz` archive (local path or URL). Used to calculate completeness and contamination of eukaryotic MAGs/bins if those values were not provided in the samplesheet. URLs are downloaded and archives are extracted by the pipeline in every run, so we recommend downloading and extracting the database once and providing the folder.",
+                    "format": "path",
+                    "exists": true,
+                    "pattern": "^(?:.*\\.(?:tar\\.gz|tgz)|(?!(?:https?|ftp)://)(?!.*\\.(?:gz|zip|tar|bz2|xz|zst|7z|rar)$).*)$",
+                    "errorMessage": "EukCC database must be a folder or a `.tar.gz`/`.tgz` archive (local path or URL). A URL must point to a `.tar.gz`/`.tgz` archive.",
+                    "default": "http://ftp.ebi.ac.uk/pub/databases/metagenomics/eukcc/eukcc2_db_ver_2026-11.tar.gz"
+                },
+                "eukaryotic_completeness_tool": {
+                    "type": "string",
+                    "description": "Tool used to calculate completeness of eukaryotic MAGs/bins: `eukcc` or `busco`. Contamination is always calculated by EukCC, unless it is provided in the samplesheet.",
+                    "enum": ["eukcc", "busco"],
+                    "default": "eukcc"
                 }
             }
         },
@@ -230,7 +333,7 @@
                 },
                 "trace_report_suffix": {
                     "type": "string",
-                    "fa_icon": "far calendar",
+                    "fa_icon": "far fa-calendar",
                     "description": "Suffix to add to the trace report filename. Default is the date and time in the format yyyy-MM-dd_HH-mm-ss.",
                     "hidden": true
                 },
@@ -252,17 +355,17 @@
             "title": "Pipeline flow control parameters",
             "type": "object",
             "description": "Use these parameters to control the flow of the pipeline execution.",
-            "required": ["centre_name", "mode"],
+            "required": ["center_name", "mode"],
             "properties": {
-                "centre_name": {
+                "center_name": {
                     "type": "string",
                     "description": "Name of the submitter's organisation (mandatory for broker accounts).",
-                    "help_text": "ena-webin-cli argument -centerName: the center name of the submitter (mandatory for broker accounts)."
+                    "help_text": "Name of the center generating and uploading genomes. It must be provided for broker accounts. If omitted, ENA uses the account's registered center name. Check ENA documentation: https://ena-docs.readthedocs.io/en/latest/submit/general-guide/data-brokering.html for more details."
                 },
                 "upload_tpa": {
                     "type": "boolean",
-                    "description": "Mark the assemblies as a Third PArty (TPA)",
-                    "help_text": "Set to true if the assembly was built from public sequence data (TPA) rather than original primary data. See NCBI TPA guidance: https://www.ncbi.nlm.nih.gov/genbank/tpa/",
+                    "description": "Mark the submission as a Third PArty (TPA). Not applicable to `--mode reads`.",
+                    "help_text": "Set to true if the assembly/MAG/bin was built from public sequence data (TPA) rather than original primary data. Only used with `--mode mags`, `bins` or `metagenomic_assemblies`; setting it with `--mode reads` is rejected. See NCBI TPA guidance: https://www.ncbi.nlm.nih.gov/genbank/tpa/",
                     "default": false
                 },
                 "mode": {
@@ -276,7 +379,7 @@
                     "type": "boolean",
                     "description": "Upload to ENA TEST server instead of LIVE server",
                     "default": true,
-                    "help_text": "Use that flag for development purposes or for validation of your submissions. Submission would be done to TEST ENA server instead of LIVE server. TEST server holds data 24h and removes afterwords. LIVE server does not have option to modify your submission, you can only suppress data and re-upload"
+                    "help_text": "Use that flag for development purposes or for validation of your submissions. Submission would be done to TEST ENA server instead of LIVE server. TEST server holds data 24h and removes afterwords. LIVE server does not have option to modify your submission, you can only suppress data and re-upload. It is restricted to use --test-upload=false with --webincli_mode validate because study and/or samples would be registered on LIVE server but data would not be submitted."
                 },
                 "is_private": {
                     "type": "boolean",
@@ -310,7 +413,50 @@
                     "enum": ["submit", "validate"],
                     "help_text": "Controls ENA Webin-CLI mode. `validate` mode checks correctness of manifest files, data access and validity. `submit` mode does validation and push data to ENA server. Default: submit."
                 }
-            }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "test_upload": {
+                                "const": false
+                            }
+                        },
+                        "required": ["test_upload"]
+                    },
+                    "then": {
+                        "properties": {
+                            "webincli_mode": {
+                                "const": "submit"
+                            }
+                        },
+                        "required": ["webincli_mode"],
+                        "errorMessage": {
+                            "properties": {
+                                "webincli_mode": "LIVE ENA submissions require webincli_mode to be 'submit'. Validation-only mode cannot be used with the LIVE server."
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "mode": {
+                                "const": "reads"
+                            }
+                        },
+                        "required": ["mode"]
+                    },
+                    "then": {
+                        "properties": {
+                            "upload_tpa": {
+                                "const": false,
+                                "errorMessage": "--upload_tpa is not applicable to --mode reads (TPA applies only to mags, bins and metagenomic_assemblies)"
+                            }
+                        }
+                    }
+                }
+            ]
         }
     },
     "oneOf": [
@@ -335,7 +481,10 @@
             "$ref": "#/$defs/rna_detection_options"
         },
         {
-            "$ref": "#/$defs/genome_evaluation_options"
+            "$ref": "#/$defs/genome_evaluation_options_proks"
+        },
+        {
+            "$ref": "#/$defs/genome_evaluation_options_euks"
         },
         {
             "$ref": "#/$defs/taxonomy_assignment_options"

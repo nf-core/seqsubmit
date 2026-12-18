@@ -1,7 +1,7 @@
 {
     "-profile test_mag_complete_metadata": {
         "content": [
-            7,
+            8,
             {
                 "CONCAT_ACCESSIONS": {
                     "coreutils": 9.4,
@@ -17,15 +17,18 @@
                     "bash": "5.2.37(1)-release"
                 },
                 "CREATE_MANIFESTS": {
-                    "genome_uploader": "3.0.4"
+                    "genome_uploader": "3.1.1"
                 },
                 "FALINT": {
                     "falint": "1.2.0"
                 },
+                "REGISTERSTUDY": {
+                    "mgnify-pipelines-toolkit": "1.5.8"
+                },
                 "SUBMIT": {
-                    "ena-webin-cli": "9.0.3",
-                    "mgnify-pipelines-toolkit": "1.5.1",
-                    "python": "3.12.13"
+                    "ena-webin-cli": "11.0.0",
+                    "mgnify-pipelines-toolkit": "1.5.8",
+                    "python": "3.12.16"
                 },
                 "Workflow": {
                     "nf-core/seqsubmit": "v1.0.0"
@@ -33,20 +36,14 @@
             },
             [
                 "mags",
-                "mags/complete_metadata",
-                "mags/complete_metadata/upload",
-                "mags/complete_metadata/upload/webin_cli",
-                "mags/complete_metadata/upload/webin_cli/complete_metadata_accessions.tsv",
                 "mags/upload",
+                "mags/upload/genome_uploader",
+                "mags/upload/genome_uploader/ENA_backup.json",
+                "mags/upload/genome_uploader/genome_samples.xml",
+                "mags/upload/genome_uploader/registered_MAGs_test.tsv",
                 "mags/upload/genomes_accessions.tsv",
                 "mags/upload/genomes_metadata.tsv",
                 "mags/upload/manifests",
-                "mags/upload/manifests/results",
-                "mags/upload/manifests/results/MAG_upload",
-                "mags/upload/manifests/results/MAG_upload/ENA_backup.json",
-                "mags/upload/manifests/results/MAG_upload/genome_samples.xml",
-                "mags/upload/manifests/results/MAG_upload/manifests_test",
-                "mags/upload/manifests/results/MAG_upload/registered_MAGs_test.tsv",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/llms-full.txt",
@@ -82,10 +79,10 @@
                 "multiqc_genome_metadata.txt:md5,4364c96b13eb232b290c9f29b0edcf5a"
             ]
         ],
+        "timestamp": "2026-10-19T13:46:10.420328",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.04.0"
-        },
-        "timestamp": "2026-06-24T16:02:07.683194"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.1"
+        }
     }
 }

@@ -8,26 +8,178 @@ nextflow_process {
     tag "modules"
     tag "ena_webin_cli_wrapper"
 
-    test("ENA_WEBIN_CLI_WRAPPER - validates assembly against ENA test server") {
+    // All tests run Webin-CLI in `validate` mode against the ENA TEST server: nothing is submitted.
+    // Studies and samples referenced in the manifests are public ENA records.
+
+    test("metagenome assembly - genome context") {
 
         when {
+            params {
+                module_args = '--context genome'
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'test' ],
+                    [ id:'metagenome' ],
                     file(params.pipelines_testdata_base_path + "/test_data/assembly/contigs.fasta.gz", checkIfExists: true),
                     file(params.pipelines_testdata_base_path + "/test_data/assembly/test.manifest", checkIfExists: true)
                 ]
                 input[1] = true
                 input[2] = "validate"
-                input[3] = "genome"
                 """
             }
         }
 
         then {
             assertAll(
-                { assert process.success }
+                { assert process.success },
+                { assert process.out.accessions.size() == 0 } // no accessions file in validate mode
+            )
+        }
+
+    }
+
+    test("metatranscriptome assembly - transcriptome context") {
+
+        when {
+            params {
+                module_args = '--context transcriptome'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'metatranscriptome' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true),
+                    file("${moduleDir}/tests/fixtures/metatranscriptome.manifest", checkIfExists: true)
+                ]
+                input[1] = true
+                input[2] = "validate"
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.accessions.size() == 0 }
+            )
+        }
+
+    }
+
+    test("metatranscriptome assembly - genome context fails") {
+
+        // Webin-CLI rejects ASSEMBLY_TYPE 'metatranscriptome' in the genome context,
+        // so the context must be set from assembly_type (see conf/modules.config)
+
+        when {
+            params {
+                module_args = '--context genome'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'metatranscriptome_genome_context' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true),
+                    file("${moduleDir}/tests/fixtures/metatranscriptome.manifest", checkIfExists: true)
+                ]
+                input[1] = true
+                input[2] = "validate"
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+        }
+
+    }
+
+    test("MAG - genome context") {
+
+        when {
+            params {
+                module_args = '--context genome'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'mag' ],
+                    file(params.pipelines_testdata_base_path + "/test_data/bins/bin_lachnospira_eligens.fa.gz", checkIfExists: true),
+                    file("${moduleDir}/tests/fixtures/mag.manifest", checkIfExists: true)
+                ]
+                input[1] = true
+                input[2] = "validate"
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.accessions.size() == 0 }
+            )
+        }
+
+    }
+
+    test("paired-end reads - reads context") {
+
+        when {
+            params {
+                module_args = '--context reads'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'reads' ],
+                    [
+                        file(params.pipelines_testdata_base_path + "/test_data/reads/fastq_1.fastq.gz", checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + "/test_data/reads/fastq_2.fastq.gz", checkIfExists: true)
+                    ],
+                    file("${moduleDir}/tests/fixtures/reads.manifest", checkIfExists: true)
+                ]
+                input[1] = true
+                input[2] = "validate"
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.accessions.size() == 0 }
+            )
+        }
+
+    }
+
+    test("metatranscriptome assembly - submit - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--context transcriptome'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'metatranscriptome' ],
+                    file("${moduleDir}/tests/fixtures/metatranscriptome_valid.fa.gz", checkIfExists: true),
+                    file("${moduleDir}/tests/fixtures/metatranscriptome.manifest", checkIfExists: true)
+                ]
+                input[1] = true
+                input[2] = "submit"
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.accessions.size() == 1 },
+                { assert file(process.out.accessions[0][1]).name == 'metatranscriptome_accessions.tsv' }
             )
         }
 
