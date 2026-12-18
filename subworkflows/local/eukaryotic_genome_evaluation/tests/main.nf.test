@@ -29,7 +29,7 @@ nextflow_workflow {
                 input[2] = null
                 input[3] = true
                 input[4] = 'eukcc'
-                input[5] = 'https://ftp.ebi.ac.uk/pub/databases/metagenomics/eukcc/eukcc2_db_tiny_fungi.tar.gz'
+                input[5] = params.pipelines_testdata_base_path + '../modules/data/genomics/eukaryotes/metagenome/qc/eukcc2_db_tiny_fungi.tar.gz'
                 """
             }
         }
@@ -47,7 +47,8 @@ nextflow_workflow {
                 { assert report.readLines()[0] == 'sample\tcompleteness\tcontamination\tstats_generation_software' },
                 { assert report.readLines().size() == 2 },
                 { assert report.readLines()[1].startsWith('test_not_assigned\tNA\tNA\teukcc_v') },
-                { assert workflow.stdout.any { it.contains("Genome 'test_not_assigned' is excluded from submission") } }
+                // log.warn goes to stderr in an interactive terminal but to stdout in CI (no TTY), so check both
+                { assert (workflow.stdout + workflow.stderr).any { it.contains("Genome 'test_not_assigned' is excluded from submission") } }
             )
         }
 
