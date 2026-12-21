@@ -67,7 +67,7 @@ custom_data:
       Platform:
         title: "Platform"
       MinGapLength:
-        title: "Min gap length"
+        title: "Minimum gap length"
       MoleculeType:
         title: "Molecule type"
       Description:

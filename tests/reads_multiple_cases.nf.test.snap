@@ -9,14 +9,14 @@
                     "pigz": 2.8
                 },
                 "CREATE_READS_MANIFEST": {
-                    "mgnify-pipelines-toolkit": "1.5.8"
+                    "mgnify-pipelines-toolkit": "1.5.9"
                 },
                 "REGISTERSTUDY": {
-                    "mgnify-pipelines-toolkit": "1.5.8"
+                    "mgnify-pipelines-toolkit": "1.5.9"
                 },
                 "SUBMIT": {
                     "ena-webin-cli": "11.0.0",
-                    "mgnify-pipelines-toolkit": "1.5.8",
+                    "mgnify-pipelines-toolkit": "1.5.9",
                     "python": "3.12.16"
                 },
                 "Workflow": {

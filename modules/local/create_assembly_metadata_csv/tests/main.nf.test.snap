@@ -12,11 +12,7 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-<<<<<<< HEAD
                         "test_sample_assembly_metadata.csv:md5,9c776c15b051adc87d42851068ee9fdc"
-=======
-                        "test_sample_assembly_metadata.csv:md5,aea26cf268f0b5a3a216b10a6bb74f8e"
->>>>>>> 9f020cf (add test for optional fields)
                     ]
                 ],
                 "1": [
@@ -36,20 +32,12 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-<<<<<<< HEAD
                         "test_sample_assembly_metadata.csv:md5,9c776c15b051adc87d42851068ee9fdc"
-=======
-                        "test_sample_assembly_metadata.csv:md5,aea26cf268f0b5a3a216b10a6bb74f8e"
->>>>>>> 9f020cf (add test for optional fields)
                     ]
                 ]
             }
         ],
-<<<<<<< HEAD
         "timestamp": "2026-12-23T17:18:18.963735",
-=======
-        "timestamp": "2026-12-15T23:04:45.634838",
->>>>>>> 9f020cf (add test for optional fields)
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.4"
@@ -71,11 +59,7 @@
                             "molecule_type": "genomic DNA",
                             "description": "Assembly of \"sample A\", lake water: $HOME and `ls` stay literal"
                         },
-<<<<<<< HEAD
                         "test_optional_assembly_metadata.csv:md5,448dcddbac1bbf91664a98d1239f5f0f"
-=======
-                        "test_optional_assembly_metadata.csv:md5,a28e7ed8eae4457389dc8f972370422f"
->>>>>>> 9f020cf (add test for optional fields)
                     ]
                 ],
                 "1": [
@@ -98,20 +82,12 @@
                             "molecule_type": "genomic DNA",
                             "description": "Assembly of \"sample A\", lake water: $HOME and `ls` stay literal"
                         },
-<<<<<<< HEAD
                         "test_optional_assembly_metadata.csv:md5,448dcddbac1bbf91664a98d1239f5f0f"
-=======
-                        "test_optional_assembly_metadata.csv:md5,a28e7ed8eae4457389dc8f972370422f"
->>>>>>> 9f020cf (add test for optional fields)
                     ]
                 ]
             }
         ],
-<<<<<<< HEAD
         "timestamp": "2026-12-23T17:18:32.433331",
-=======
-        "timestamp": "2026-12-15T23:04:51.974242",
->>>>>>> 9f020cf (add test for optional fields)
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.4"

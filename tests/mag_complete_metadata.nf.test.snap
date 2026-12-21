@@ -23,11 +23,11 @@
                     "falint": "1.2.0"
                 },
                 "REGISTERSTUDY": {
-                    "mgnify-pipelines-toolkit": "1.5.8"
+                    "mgnify-pipelines-toolkit": "1.5.9"
                 },
                 "SUBMIT": {
                     "ena-webin-cli": "11.0.0",
-                    "mgnify-pipelines-toolkit": "1.5.8",
+                    "mgnify-pipelines-toolkit": "1.5.9",
                     "python": "3.12.16"
                 },
                 "Workflow": {
