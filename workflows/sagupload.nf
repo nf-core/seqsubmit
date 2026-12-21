@@ -5,6 +5,7 @@
 */
 
 include { GENERATE_SAG_MANIFEST                 } from '../modules/local/generate_sag_manifest/main'
+include { REGISTER_SAG_SAMPLE                   } from '../modules/local/register_sag_sample/main'
 include { REGISTERSTUDY                         } from '../modules/local/registerstudy/main'
 include { ENA_WEBIN_CLI_WRAPPER as SUBMIT       } from '../modules/local/ena_webin_cli_wrapper'
 
@@ -20,8 +21,9 @@ include { FASTA_VALIDATION                      } from '../subworkflows/local/fa
 
 //
 // Submission of single-cell amplified genomes (SAGs).
-// Each SAG is submitted under an ENA sample that the user has already registered,
-// so the workflow only validates the FASTA, writes the manifest and uploads it.
+// Each SAG is submitted under its own ENA SAG sample (GSC MISAGS checklist, ERC000048).
+// It is either pre-registered by the user (sag_sample_accession) or registered by the
+// workflow from the sample metadata columns of the samplesheet.
 //
 workflow SAGUPLOAD {
 
@@ -65,16 +67,36 @@ workflow SAGUPLOAD {
             .first()
     }
 
+    // --------- Register a SAG sample (ERC000048) for SAGs without a pre-registered one
+    // Only SAGs that passed FASTA validation get a sample
+    def ch_valid_sags = FASTA_VALIDATION.out.valid_fastas
+        .branch { meta, _fasta ->
+            registered:   meta.sag_sample_accession
+            unregistered: true
+        }
+
+    REGISTER_SAG_SAMPLE (
+        ch_valid_sags.unregistered.map { meta, _fasta -> meta },
+        test_upload,
+        center_name
+    )
+
+    def ch_sags = ch_valid_sags.registered.mix(
+        ch_valid_sags.unregistered
+            .join(REGISTER_SAG_SAMPLE.out.accession)
+            .map { meta, fasta, accession -> [ meta + [sag_sample_accession: accession.trim()], fasta ] }
+    )
+
     // --------- Generate one Webin-CLI genome manifest per SAG
     GENERATE_SAG_MANIFEST (
-        FASTA_VALIDATION.out.valid_fastas,
+        ch_sags,
         study_accession_ch,
         upload_tpa
     )
 
     // --------- Upload data to ENA
     SUBMIT (
-        FASTA_VALIDATION.out.valid_fastas.join(GENERATE_SAG_MANIFEST.out.manifest),
+        ch_sags.join(GENERATE_SAG_MANIFEST.out.manifest),
         test_upload,
         webincli_mode,
         "genome"

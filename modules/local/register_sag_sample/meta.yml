@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "register_sag_sample"
+description: Register an ENA sample for a single-cell amplified genome (SAG) with the GSC MISAGS checklist (ERC000048)
+keywords:
+  - ena
+  - sample
+  - metadata
+  - sag
+  - single-cell
+tools:
+  - python:
+      description: Python
+      homepage: https://www.python.org/
+  - retry:
+      description: Retry decorator for resilient network calls
+      homepage: https://pypi.org/project/retry/
+input:
+  - meta:
+      type: map
+      description: |
+        Groovy map with the SAG metadata from the samplesheet: `id`, `tax_id`, the mandatory ERC000048 fields
+        (`metagenome`, `sample_derived_from`, `project_name`, `isolation_source`, `collection_date`, `latitude`,
+        `longitude`, `country`, `broad_environment`, `local_environment`, `environmental_medium`, `lysis_approach`,
+        `wga_amplification_approach`, `sorting_technology`) and optionally the recommended ones (`completeness`,
+        `contamination`, `completeness_software`, `assembly_quality`, `taxonomic_identity_marker`, `assembly_software`)
+  - test:
+      type: boolean
+      description: Whether to register the sample on the ENA TEST server (`true`) instead of production
+  - center_name:
+      type: string
+      description: Center name of the sample, needed for broker accounts (optional)
+output:
+  accession:
+    - - meta:
+          type: map
+          description: Same metadata map as input
+      - SAG_SAMPLE_ACCESSION:
+          type: string
+          description: Accession of the registered SAG sample
+  xml:
+    - - meta:
+          type: map
+          description: Same metadata map as input
+      - "*_sample.xml":
+          type: file
+          description: Sample XML submitted to ENA
+          pattern: "*_sample.xml"
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python --version 2>&1 | sed "s/Python //g":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - requests:
+          type: string
+          description: The name of the tool
+      - python -c "import requests; print(requests.__version__)":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - retry:
+          type: string
+          description: The name of the tool
+      - python -c "import importlib.metadata; print(importlib.metadata.version('retry'))":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@KateSakharova"
+maintainers:
+  - "@KateSakharova"

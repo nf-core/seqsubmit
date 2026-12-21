@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Added`
 
 - `sags` mode: submission of single-cell amplified genomes (SAGs) with the new `SAGUPLOAD` workflow
-  - Samplesheet schema `assets/schema_input_sags.json`; each SAG is submitted under a sample already registered in ENA (`sample_accession`). Optional columns `run_accession`, `min_gap_length`, `molecule_type` and `description` are written to the manifest as `RUN_REF`, `MINGAPLENGTH`, `MOLECULETYPE` and `DESCRIPTION`
+  - Samplesheet schema `assets/schema_input_sags.json`; each SAG is submitted under its own SAG sample (GSC MISAGS checklist, ERC000048), either pre-registered in ENA (`sag_sample_accession`; not the reads sample) or registered by the new local module `REGISTER_SAG_SAMPLE` (script `bin/register_sag_sample.py`) from the sample metadata columns: `tax_id` and the mandatory ERC000048 fields, plus the recommended ones (completeness, contamination, assembly quality, ...) as optional columns. The submitted sample XML is published to `sags/upload/samples/`. Optional columns `run_accession`, `min_gap_length`, `molecule_type` and `description` are written to the manifest as `RUN_REF`, `MINGAPLENGTH`, `MOLECULETYPE` and `DESCRIPTION`
   - FASTA files are validated with `FASTA_VALIDATION`, a Webin-CLI genome manifest (`ASSEMBLY_TYPE` `Environmental Single-Cell Amplified Genome (SAG)`) is written by the new local module `GENERATE_SAG_MANIFEST` and uploaded with Webin-CLI
   - Test profile `test_sags_validate` and docs page `docs/usage/sags.md`
 

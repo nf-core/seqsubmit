@@ -37,7 +37,7 @@ process GENERATE_SAG_MANIFEST {
     """
     printf '%s\\t%s\\n' \\
         STUDY         '${study_accession}' \\
-        SAMPLE        '${meta.sample_accession}' \\
+        SAMPLE        '${meta.sag_sample_accession}' \\
         ASSEMBLYNAME  '${meta.id}' \\
         ASSEMBLY_TYPE 'Environmental Single-Cell Amplified Genome (SAG)' \\
         COVERAGE      '${meta.coverage}' \\

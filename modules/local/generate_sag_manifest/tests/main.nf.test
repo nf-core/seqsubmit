@@ -16,7 +16,7 @@ nextflow_process {
                 input[0] = [
                     [
                         id: 'sag_001',
-                        sample_accession: 'SAMEA00000001',
+                        sag_sample_accession: 'SAMEA00000001',
                         coverage: 35.2,
                         assembler: 'SPAdes',
                         assembler_version: '3.15.5',
@@ -69,7 +69,7 @@ nextflow_process {
                 input[0] = [
                     [
                         id: 'sag_002',
-                        sample_accession: 'SAMEA00000002',
+                        sag_sample_accession: 'SAMEA00000002',
                         coverage: 48,
                         assembler: 'SPAdes',
                         assembler_version: '3.15.5',
@@ -113,7 +113,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id: 'sag_001', sample_accession: 'SAMEA00000001', coverage: 35.2, assembler: 'SPAdes', assembler_version: '3.15.5', platform: 'ILLUMINA' ],
+                    [ id: 'sag_001', sag_sample_accession: 'SAMEA00000001', coverage: 35.2, assembler: 'SPAdes', assembler_version: '3.15.5', platform: 'ILLUMINA' ],
                     file(params.pipelines_testdata_base_path + 'test_data/bins/ecoli.fna.gz', checkIfExists: true)
                 ]
                 input[1] = 'PRJEB12345'

@@ -1,3 +1,4 @@
-id,fasta,sample_accession,assembler,assembler_version,coverage,platform,run_accession,min_gap_length,molecule_type,description
-sag_001,data/sag_001.fasta.gz,SAMEA00000001,SPAdes,3.15.5,35.2,ILLUMINA,ERR000001,10,genomic DNA,"SAG derived from the environmental sample ERS0000001"
-sag_002,data/sag_002.fasta.gz,SAMEA00000002,SPAdes,3.15.5,48.0,ILLUMINA,,,,
+id,fasta,sag_sample_accession,assembler,assembler_version,coverage,platform,run_accession,min_gap_length,molecule_type,description,tax_id,metagenome,sample_derived_from,project_name,isolation_source,collection_date,latitude,longitude,country,broad_environment,local_environment,environmental_medium,lysis_approach,wga_amplification_approach,sorting_technology,completeness,contamination,completeness_software,assembly_quality,taxonomic_identity_marker,assembly_software
+sag_001,data/sag_001.fasta.gz,SAMEA00000001,SPAdes,3.15.5,35.2,ILLUMINA,ERR000001,10,genomic DNA,SAG derived from the environmental sample ERS0000001,,,,,,,,,,,,,,,,,,,,,
+sag_002,data/sag_002.fasta.gz,SAMEA00000002,SPAdes,3.15.5,48.0,ILLUMINA,,,,,,,,,,,,,,,,,,,,,,,,,
+sag_003,data/sag_003.fasta.gz,,SPAdes,3.15.5,40.1,ILLUMINA,,,,,1262920,marine metagenome,SAMEA7687881,SAG project,sea water,2020-05-01,52.1,-4.3,United Kingdom,marine biome,coastal water body,sea water,chemical,mda based,flow cytometric cell sorting,92.3,1.2,CheckM2,Many fragments with little to no review of assembly other than reporting of standard assembly statistics,16S rRNA gene,

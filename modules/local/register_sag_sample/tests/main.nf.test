@@ -1,0 +1,106 @@
+nextflow_process {
+
+    name "Test Process REGISTER_SAG_SAMPLE"
+    script "../main.nf"
+    config "./nextflow.config"
+    process "REGISTER_SAG_SAMPLE"
+
+    tag "modules"
+    tag "register_sag_sample"
+
+    // SAG metadata with the mandatory ERC000048 fields, the recommended ones are added per test
+    def sag_meta = [
+        id                        : 'sag_test',
+        assembler                 : 'SPAdes',
+        assembler_version         : '3.15.5',
+        tax_id                    : 1262920,  // Prevotella sp. CAG:1124, species rank
+        metagenome                : 'marine metagenome',
+        sample_derived_from       : 'SAMEA7687881',
+        project_name              : 'nf-core/seqsubmit SAG test',
+        isolation_source          : 'sea water',
+        collection_date           : '2020-05-01',
+        latitude                  : '52.1',
+        longitude                 : '-4.3',
+        country                   : 'United Kingdom',
+        broad_environment         : 'marine biome',
+        local_environment         : 'coastal water body',
+        environmental_medium      : 'sea water',
+        lysis_approach            : 'chemical',
+        wga_amplification_approach: 'mda based',
+        sorting_technology        : 'flow cytometric cell sorting'
+    ]
+
+    test("SAG sample - mandatory and recommended fields - TEST server") {
+
+        when {
+            process {
+                """
+                input[0] = ${(sag_meta + [completeness: 92.3, contamination: 1.2, completeness_software: 'CheckM2', taxonomic_identity_marker: "16S rRNA gene, other's marker"]).inspect()}
+                input[1] = true
+                input[2] = ''
+                """
+            }
+        }
+
+        then {
+            def xml = path(process.out.xml[0][1]).text
+            assertAll(
+                { assert process.success },
+                { assert process.out.accession[0][1] ==~ /^ERS\d+$/ },
+                { assert xml.contains('<VALUE>ERC000048</VALUE>') },
+                { assert xml.contains('<TAG>metagenomic source</TAG>') },
+                { assert xml.contains('<TAG>sorting technology</TAG>') },
+                { assert xml.contains('<TAG>completeness score</TAG>') },
+                { assert xml.contains("<VALUE>16S rRNA gene, other's marker</VALUE>") },
+                // assembly software is filled in from the assembler columns
+                { assert xml.contains('<VALUE>SPAdes;3.15.5</VALUE>') },
+                // recommended fields that were not given are left out
+                { assert !xml.contains('<TAG>assembly quality</TAG>') }
+            )
+        }
+
+    }
+
+    test("SAG sample - missing mandatory field fails") {
+
+        when {
+            process {
+                """
+                input[0] = ${(sag_meta.findAll { k, _v -> k != 'sorting_technology' }).inspect()}
+                input[1] = true
+                input[2] = ''
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+        }
+
+    }
+
+    test("SAG sample - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = ${(sag_meta).inspect()}
+                input[1] = true
+                input[2] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.accession[0][1] == 'ERS0000000' },
+                { assert file(process.out.xml[0][1]).name == 'sag_test_sample.xml' }
+            )
+        }
+
+    }
+
+}

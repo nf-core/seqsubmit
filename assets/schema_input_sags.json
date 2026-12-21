@@ -23,12 +23,21 @@
                 "errorMessage": "FASTA file must be provided and have extension '.fa.gz', '.fasta.gz', '.fna.gz'",
                 "description": "Path to SAG contigs in FASTA format compressed with gzip"
             },
-            "sample_accession": {
-                "type": "string",
-                "pattern": "^(SAM(EA|N|D)\\d+|[EDS]RS\\d+)$",
-                "errorMessage": "Sample accession must be a BioSample (SAMEA/SAMN/SAMD) or INSDC sample (ERS/DRS/SRS) accession",
-                "description": "Accession of the ENA sample already registered for this single-cell amplified genome. The sample taxonomy must be at species rank or below",
-                "meta": ["sample_accession"]
+            "sag_sample_accession": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^(SAM(EA|N|D)\\d+|[EDS]RS\\d+)$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "SAG sample accession must be empty or a BioSample (SAMEA/SAMN/SAMD) or INSDC sample (ERS/DRS/SRS) accession",
+                "description": "Accession of a pre-registered ENA SAG sample for this single-cell amplified genome, NOT the sample of the reads or of the environmental sample it was isolated from. The sample must use the GSC MISAGS checklist (ERC000048) and have a taxonomy at species rank or below. Leave empty to register a new SAG sample from the sample metadata columns (tax_id and the ERC000048 fields)",
+                "meta": ["sag_sample_accession"]
             },
             "assembler": {
                 "type": "string",
@@ -113,8 +122,365 @@
                 "errorMessage": "Description cannot contain tabs or line breaks",
                 "description": "Free text description of the SAG assembly (optional). Written to the manifest as DESCRIPTION",
                 "meta": ["description"]
+            },
+            "tax_id": {
+                "anyOf": [
+                    {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Taxon ID must be a positive integer or empty",
+                "description": "NCBI taxon ID of the SAG organism, at species rank or below, e.g. 'uncultured Prevotella sp.'. See the [ENA taxonomy documentation](https://ena-docs.readthedocs.io/en/latest/faq/taxonomy.html). Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["tax_id"]
+            },
+            "metagenome": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^\\S.* metagenome$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Metagenome must be a metagenome taxon name, e.g. 'marine metagenome' ('metagenome' alone is not accepted)",
+                "description": "Metagenomic source of the SAG (ERC000048 'metagenomic source'): a metagenome taxon name registered in the ENA taxonomy, e.g. 'marine metagenome'. Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["metagenome"]
+            },
+            "sample_derived_from": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^(([ESD]R[SR]\\d{6,}(,[ESD]R[SR]\\d{6,})*)|(SAM[END][AG]?\\d+(,SAM[END][AG]?\\d+)*)|([ESD]R[SR]\\d{6,}-[ESD]R[SR]\\d{6,})|(SAM[END][AG]?\\d+-SAM[END][AG]?\\d+))$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Sample derived from must be sample or run accession(s): a single accession, a comma separated list or a range (e.g. ERS000001-ERS000005)",
+                "description": "Accession(s) of the environmental sample(s) or run(s) the SAG was isolated from (ERC000048 'sample derived from'). A single accession, a comma separated list or a range. Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["sample_derived_from"]
+            },
+            "project_name": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "project_name cannot contain tabs or line breaks",
+                "description": "Name of the project within which the sequencing was organized (ERC000048 'project name'). Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["project_name"]
+            },
+            "isolation_source": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "isolation_source cannot contain tabs or line breaks",
+                "description": "Physical, environmental and/or local geographical source of the biological sample the SAG was derived from (ERC000048 'isolation_source'). Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["isolation_source"]
+            },
+            "collection_date": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^([12][0-9]{3}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z?([+-][0-9]{1,2})?)?)?)?(/[0-9]{4}(-[0-9]{2}(-[0-9]{2}(T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z?([+-][0-9]{1,2})?)?)?)?)?|not applicable|not collected|not provided|restricted access|missing|missing: control sample|missing: sample group|missing: synthetic construct|missing: lab stock|missing: third party data|missing: data agreement established pre-2023|missing: endangered species|missing: human-identifiable)$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Collection date must be an ISO 8601 date or interval (e.g. 2020, 2020-05, 2020-05-01, 2020-05-01/2020-05-10) or an INSDC missing value (e.g. 'not provided')",
+                "description": "Date the sample was collected (ERC000048 'collection date'), in ISO 8601 format, e.g. 2020-05-01. Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["collection_date"]
+            },
+            "latitude": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^([+-]?[0-9]+.?[0-9]{0,8}|not applicable|not collected|not provided|restricted access|missing|missing: control sample|missing: sample group|missing: synthetic construct|missing: lab stock|missing: third party data|missing: data agreement established pre-2023|missing: endangered species|missing: human-identifiable)$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Latitude must be in decimal degrees (e.g. 52.08) or an INSDC missing value",
+                "description": "Latitude of the sampling site in decimal degrees, WGS84 (ERC000048 'geographic location (latitude)'). Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["latitude"]
+            },
+            "longitude": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^([+-]?[0-9]+.?[0-9]{0,8}|not applicable|not collected|not provided|restricted access|missing|missing: control sample|missing: sample group|missing: synthetic construct|missing: lab stock|missing: third party data|missing: data agreement established pre-2023|missing: endangered species|missing: human-identifiable)$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Longitude must be in decimal degrees (e.g. -4.33) or an INSDC missing value",
+                "description": "Longitude of the sampling site in decimal degrees, WGS84 (ERC000048 'geographic location (longitude)'). Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["longitude"]
+            },
+            "country": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "country cannot contain tabs or line breaks",
+                "description": "Country or sea of the sampling site, from the [INSDC country list](https://www.insdc.org/submitting-standards/country-qualifier-vocabulary/) (ERC000048 'geographic location (country and/or sea)'), e.g. 'United Kingdom'. Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["country"]
+            },
+            "broad_environment": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "broad_environment cannot contain tabs or line breaks",
+                "description": "Broad-scale environmental context, e.g. 'marine biome'. It is recommended to use subclasses of the EnvO 'biome' class (ERC000048 'broad-scale environmental context'). Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["broad_environment"]
+            },
+            "local_environment": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "local_environment cannot contain tabs or line breaks",
+                "description": "Local environmental context, e.g. 'coastal water body'. It is recommended to use EnvO terms of smaller spatial grain than broad_environment (ERC000048 'local environmental context'). Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["local_environment"]
+            },
+            "environmental_medium": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "environmental_medium cannot contain tabs or line breaks",
+                "description": "Environmental material immediately surrounding the sample, e.g. 'sea water'. It is recommended to use subclasses of the EnvO 'environmental material' class (ERC000048 'environmental medium'). Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["environmental_medium"]
+            },
+            "lysis_approach": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "enum": ["chemical", "combination", "enzymatic", "physical"]
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Lysis approach must be empty or one of 'chemical', 'combination', 'enzymatic', 'physical'",
+                "description": "Method used to free DNA from the interior of the cell (ERC000048 'single cell or viral particle lysis approach'): 'chemical', 'combination', 'enzymatic' or 'physical'. Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["lysis_approach"]
+            },
+            "wga_amplification_approach": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "enum": ["mda based", "pcr based"]
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "WGA amplification approach must be empty, 'mda based' or 'pcr based'",
+                "description": "Method used to amplify genomic DNA (ERC000048 'WGA amplification approach'): 'mda based' or 'pcr based'. Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["wga_amplification_approach"]
+            },
+            "sorting_technology": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "enum": [
+                            "flow cytometric cell sorting",
+                            "lazer-tweezing",
+                            "microfluidics",
+                            "micromanipulation",
+                            "optical manipulation",
+                            "other"
+                        ]
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Sorting technology must be empty or one of 'flow cytometric cell sorting', 'lazer-tweezing', 'microfluidics', 'micromanipulation', 'optical manipulation', 'other'",
+                "description": "Method used to sort or isolate the cell (ERC000048 'sorting technology'): 'flow cytometric cell sorting', 'lazer-tweezing' (spelled as in the checklist), 'microfluidics', 'micromanipulation', 'optical manipulation' or 'other'. Used to register the SAG sample when sag_sample_accession is empty (mandatory in that case)",
+                "meta": ["sorting_technology"]
+            },
+            "completeness": {
+                "anyOf": [
+                    {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Completeness must be a number between 0 and 100 or empty",
+                "description": "Completeness of the SAG in % (ERC000048 'completeness score'). Used to register the SAG sample when sag_sample_accession is empty (optional, recommended by ERC000048)",
+                "meta": ["completeness"]
+            },
+            "contamination": {
+                "anyOf": [
+                    {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Contamination must be a number between 0 and 100 or empty",
+                "description": "Contamination of the SAG in % (ERC000048 'contamination score'). Used to register the SAG sample when sag_sample_accession is empty (optional, recommended by ERC000048)",
+                "meta": ["contamination"]
+            },
+            "completeness_software": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "completeness_software cannot contain tabs or line breaks",
+                "description": "Tool used to estimate completeness and contamination, e.g. CheckM2 (ERC000048 'completeness software'). Used to register the SAG sample when sag_sample_accession is empty (optional, recommended by ERC000048)",
+                "meta": ["completeness_software"]
+            },
+            "assembly_quality": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "enum": [
+                            "Many fragments with little to no review of assembly other than reporting of standard assembly statistics",
+                            "Multiple fragments where gaps span repetitive regions. Presence of the 23S, 16S, and 5S rRNA genes and at least 18 tRNAs",
+                            "Single contiguous sequence without gaps or ambiguities with a consensus error rate equivalent to Q50 or better"
+                        ]
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Assembly quality must be empty or one of the ERC000048 'assembly quality' values",
+                "description": "Assembly quality category (ERC000048 'assembly quality'), one of: 'Many fragments with little to no review of assembly other than reporting of standard assembly statistics' (low quality draft), 'Multiple fragments where gaps span repetitive regions. Presence of the 23S, 16S, and 5S rRNA genes and at least 18 tRNAs' (high quality draft), 'Single contiguous sequence without gaps or ambiguities with a consensus error rate equivalent to Q50 or better' (finished). Quote the value in CSV. Used to register the SAG sample when sag_sample_accession is empty (optional, recommended by ERC000048)",
+                "meta": ["assembly_quality"]
+            },
+            "taxonomic_identity_marker": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "taxonomic_identity_marker cannot contain tabs or line breaks",
+                "description": "Phylogenetic marker(s) used to assign the organism name, e.g. '16S rRNA gene' or 'multi-marker approach' (ERC000048 'taxonomic identity marker'). Used to register the SAG sample when sag_sample_accession is empty (optional, recommended by ERC000048)",
+                "meta": ["taxonomic_identity_marker"]
+            },
+            "assembly_software": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "assembly_software cannot contain tabs or line breaks",
+                "description": "Assembly software in the format {software};{version};{parameters}, e.g. 'SPAdes;3.15.5;default parameters' (ERC000048 'assembly software'). Defaults to '{assembler};{assembler_version}'. Used to register the SAG sample when sag_sample_accession is empty (optional, recommended by ERC000048)",
+                "meta": ["assembly_software"]
             }
         },
-        "required": ["id", "fasta", "sample_accession", "assembler", "assembler_version", "coverage", "platform"]
+        "required": ["id", "fasta", "assembler", "assembler_version", "coverage", "platform"],
+        "anyOf": [
+            {
+                "properties": {
+                    "sag_sample_accession": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": ["sag_sample_accession"]
+            },
+            {
+                "properties": {
+                    "tax_id": {
+                        "type": "integer"
+                    },
+                    "metagenome": {
+                        "minLength": 1
+                    },
+                    "sample_derived_from": {
+                        "minLength": 1
+                    },
+                    "project_name": {
+                        "minLength": 1
+                    },
+                    "isolation_source": {
+                        "minLength": 1
+                    },
+                    "collection_date": {
+                        "minLength": 1
+                    },
+                    "latitude": {
+                        "minLength": 1
+                    },
+                    "longitude": {
+                        "minLength": 1
+                    },
+                    "country": {
+                        "minLength": 1
+                    },
+                    "broad_environment": {
+                        "minLength": 1
+                    },
+                    "local_environment": {
+                        "minLength": 1
+                    },
+                    "environmental_medium": {
+                        "minLength": 1
+                    },
+                    "lysis_approach": {
+                        "minLength": 1
+                    },
+                    "wga_amplification_approach": {
+                        "minLength": 1
+                    },
+                    "sorting_technology": {
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "tax_id",
+                    "metagenome",
+                    "sample_derived_from",
+                    "project_name",
+                    "isolation_source",
+                    "collection_date",
+                    "latitude",
+                    "longitude",
+                    "country",
+                    "broad_environment",
+                    "local_environment",
+                    "environmental_medium",
+                    "lysis_approach",
+                    "wga_amplification_approach",
+                    "sorting_technology"
+                ]
+            }
+        ],
+        "errorMessage": {
+            "anyOf": "Either sag_sample_accession (a pre-registered SAG sample) or all the metadata needed to register a SAG sample (tax_id, metagenome, sample_derived_from, project_name, isolation_source, collection_date, latitude, longitude, country, broad_environment, local_environment, environmental_medium, lysis_approach, wga_amplification_approach, sorting_technology) must be provided for each SAG"
+        }
     }
 }

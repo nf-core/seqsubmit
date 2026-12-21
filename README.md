@@ -98,11 +98,11 @@ See the [`mags` and `bins` modes section](docs/usage.md#samplesheet-input-2) of 
 Example:
 
 ```csv
-id,fasta,sample_accession,assembler,assembler_version,coverage,platform,run_accession,min_gap_length,molecule_type,description
+id,fasta,sag_sample_accession,assembler,assembler_version,coverage,platform,run_accession,min_gap_length,molecule_type,description
 sag_001,data/sag_001.fasta.gz,SAMEA00000001,SPAdes,3.15.5,35.2,ILLUMINA,ERR000001,10,genomic DNA,"SAG derived from the environmental sample ERS0000001"
 ```
 
-Each SAG is submitted under the ENA sample given in `sample_accession`, which must already be registered. See the [`sags` mode page](docs/usage/sags.md) for more details.
+Each SAG is submitted under its own SAG sample: a pre-registered ENA SAG sample given in `sag_sample_accession` (not the sample of the reads), or a new SAG sample (GSC MISAGS checklist, `ERC000048`) that the pipeline registers from the sample metadata columns when `sag_sample_accession` is empty. See the [`sags` mode page](docs/usage/sags.md) for more details.
 
 ## Usage
 

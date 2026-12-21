@@ -22,10 +22,10 @@ input:
         type: map
         description: |
           Groovy Map containing SAG information. Required keys: id (used as ASSEMBLYNAME),
-          sample_accession, coverage, assembler, assembler_version, platform.
+          sag_sample_accession (pre-registered SAG sample, not the reads sample), coverage, assembler, assembler_version, platform.
           Optional: min_gap_length (MINGAPLENGTH), molecule_type (MOLECULETYPE: 'genomic DNA',
           'genomic RNA' or 'viral cRNA'), description (DESCRIPTION, free text without tabs or line breaks), run_accession (semicolon-separated, written as comma-separated RUN_REF).
-          e.g. `[ id:'sag_001', sample_accession:'SAMEA00000001', coverage:35.2, assembler:'SPAdes', assembler_version:'3.15.5', platform:'ILLUMINA' ]`
+          e.g. `[ id:'sag_001', sag_sample_accession:'SAMEA00000001', coverage:35.2, assembler:'SPAdes', assembler_version:'3.15.5', platform:'ILLUMINA' ]`
     - fasta:
         type: file
         description: SAG contigs in FASTA format compressed with gzip. Only its file name is written to the manifest.
