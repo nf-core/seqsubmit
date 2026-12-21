@@ -100,7 +100,7 @@
                 "description": "ENA sample accession(s) of the sample(s) used to generate the metagenomic assembly, used when the source reads are not submitted to ENA as runs. Samples must already be submitted to ENA. For co-assemblies, use semicolon-separated values (e.g. SAMEA00000001;SAMEA00000002). Provide either run_accession or sample_accession",
                 "meta": ["sample_accession"]
             },
-            "platform": {
+            "sequencing_platform": {
                 "anyOf": [
                     {
                         "type": "string",
@@ -112,7 +112,7 @@
                     }
                 ],
                 "default": null,
-                "errorMessage": "Platform cannot start with a space",
+                "errorMessage": "Sequencing platform cannot start with a space",
                 "description": "Sequencing instrument model(s) used to generate the reads, e.g. Illumina HiSeq 2500. Required when sample_accession is provided. When run_accession is provided, it is taken from the ENA runs if left empty. For several instruments, use semicolon-separated values",
                 "meta": ["platform"]
             },
@@ -204,15 +204,15 @@
                                 "type": "string",
                                 "minLength": 1
                             },
-                            "platform": {
+                            "sequencing_platform": {
                                 "type": "string",
                                 "minLength": 1
                             }
                         },
-                        "required": ["sample_accession", "platform"]
+                        "required": ["sample_accession", "sequencing_platform"]
                     }
                 ],
-                "errorMessage": "Either run_accession, or sample_accession together with platform, must be provided for each assembly"
+                "errorMessage": "Either run_accession, or sample_accession together with sequencing_platform, must be provided for each assembly"
             }
         ]
     }

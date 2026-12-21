@@ -62,14 +62,14 @@ workflow ASSEMBLYSUBMIT {
             // A sample can have several runs, so for sample accessions only R1 and R2 lists are compared.
             if (!run_accessions) {
                 if (fastq2_list && fastq2_list.size() != fastq1_list.size()) {
-                    error "Sample ${new_meta.id}: Number of reverse read files (${fastq2_list.size()}) does not match number of forward read files (${fastq1_list.size()}). Coverage cannot be calculated for co-assemblies mixing single-end and paired-end runs: provide 'coverage' in the samplesheet instead"
+                    error "Record ${new_meta.id}: Number of reverse read files (${fastq2_list.size()}) does not match number of forward read files (${fastq1_list.size()}). Coverage cannot be calculated for co-assemblies mixing single-end and paired-end runs: provide 'coverage' in the samplesheet instead"
                 }
             } else if (run_accessions.size() > 1) {
                 if (fastq1_list.size() != run_accessions.size()) {
-                    error "Sample ${new_meta.id}: Number of forward read files (${fastq1_list.size()}) does not match number of run accessions (${run_accessions.size()})"
+                    error "Record ${new_meta.id}: Number of forward read files (${fastq1_list.size()}) does not match number of run accessions (${run_accessions.size()})"
                 }
                 if (fastq2_list && fastq2_list.size() != run_accessions.size()) {
-                    error "Sample ${new_meta.id}: Number of reverse read files (${fastq2_list.size()}) does not match number of run accessions (${run_accessions.size()}). Coverage cannot be calculated for co-assemblies mixing single-end and paired-end runs: provide 'coverage' in the samplesheet instead"
+                    error "Record ${new_meta.id}: Number of reverse read files (${fastq2_list.size()}) does not match number of run accessions (${run_accessions.size()}). Coverage cannot be calculated for co-assemblies mixing single-end and paired-end runs: provide 'coverage' in the samplesheet instead"
                 }
             }
 

@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - When the source runs belong to different ENA samples, a virtual sample with a `composed of` attribute is registered and the co-assembly is submitted under it
   - Optional `tax_id` samplesheet column to set the taxon of the virtual co-assembly sample when the source samples have different taxa
 - [#29](https://github.com/nf-core/seqsubmit/issues/29)
-  - Assemblies can be submitted without submitting the raw reads: new `sample_accession` and `platform` samplesheet columns link an assembly to ENA sample(s) instead of runs
+  - Assemblies can be submitted without submitting the raw reads: new `sample_accession` and `sequencing_platform` samplesheet columns link an assembly to ENA sample(s) instead of runs
   - Co-assemblies of several samples listed in `sample_accession` are submitted under a registered virtual sample, as for runs from different samples
 
 - [#124](https://github.com/nf-core/seqsubmit/pull/124)
