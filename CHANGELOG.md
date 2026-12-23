@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- `GENERATE_ASSEMBLY_MANIFEST` supports JSON manifests (`*.manifest.json`, the default from `assembly_uploader` 1.3.8) as well as text manifests (`*.manifest`); manifests are published as `<id>.manifest.json` or `<id>.manifest`
+- Optional `min_gap_length`, `molecule_type` and `description` columns in the `metagenomic_assemblies` samplesheet (`assets/schema_input_assembly.json`). They are added to meta and written by `CREATE_ASSEMBLY_METADATA_CSV` as the `MinGapLength`, `MoleculeType` and `Description` columns read by `assembly_uploader`, which writes them to the manifest as `MINGAPLENGTH`, `MOLECULETYPE` and `DESCRIPTION` (requires `assembly_uploader` >= 1.3.8)
 - Database parameter validation in `nextflow_schema.json`
   - `--cat_db`, `--busco_db`, `--eukcc_db` must be a folder or a `.tar.gz`/`.tgz` archive (`--cat_db`: `.tar.gz` only), given as a local path or a URL; a URL must point to an archive
   - `--checkm2_db` must be a local path or URL to a `.dmnd` file

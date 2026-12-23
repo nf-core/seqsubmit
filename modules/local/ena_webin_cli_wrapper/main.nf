@@ -8,10 +8,10 @@ process ENA_WEBIN_CLI_WRAPPER {
 
     conda "${moduleDir}/environment.yml"
 
-    // ena-webin-cli 11.0.0 + mgnify-pipelines-toolkit 1.5.8
+    // ena-webin-cli 11.0.0 + mgnify-pipelines-toolkit 1.5.9
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'oras://community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:9e38489dc2771f87':
-        'community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:ea4206c128471363' }"
+        'oras://community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:9b76c4679518430f':
+        'community.wave.seqera.io/library/ena-webin-cli_mgnify-pipelines-toolkit:76e1bf7bffdc957a' }"
     stageInMode 'copy'
 
     input:

@@ -12,7 +12,7 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-                        "test_sample_assembly_metadata.csv:md5,3ebc5740c1c93efcb3cf4f2fdc230188"
+                        "test_sample_assembly_metadata.csv:md5,9c776c15b051adc87d42851068ee9fdc"
                     ]
                 ],
                 "1": [
@@ -32,15 +32,65 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-                        "test_sample_assembly_metadata.csv:md5,3ebc5740c1c93efcb3cf4f2fdc230188"
+                        "test_sample_assembly_metadata.csv:md5,9c776c15b051adc87d42851068ee9fdc"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-02T13:48:04.867496",
+        "timestamp": "2026-12-23T17:18:18.963735",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nextflow": "26.10.4"
+        }
+    },
+    "test_create_assembly_metadata_csv - optional manifest fields": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test_optional",
+                            "run_accession": "ERR123456",
+                            "coverage": 50.5,
+                            "assembler": "metaspades",
+                            "assembler_version": "3.15.5",
+                            "assembly_type": "metagenome",
+                            "min_gap_length": 10,
+                            "molecule_type": "genomic DNA",
+                            "description": "Assembly of \"sample A\", lake water: $HOME and `ls` stay literal"
+                        },
+                        "test_optional_assembly_metadata.csv:md5,448dcddbac1bbf91664a98d1239f5f0f"
+                    ]
+                ],
+                "1": [
+                    [
+                        "CREATE_ASSEMBLY_METADATA_CSV",
+                        "bash",
+                        "5.2.37(1)-release"
+                    ]
+                ],
+                "csv": [
+                    [
+                        {
+                            "id": "test_optional",
+                            "run_accession": "ERR123456",
+                            "coverage": 50.5,
+                            "assembler": "metaspades",
+                            "assembler_version": "3.15.5",
+                            "assembly_type": "metagenome",
+                            "min_gap_length": 10,
+                            "molecule_type": "genomic DNA",
+                            "description": "Assembly of \"sample A\", lake water: $HOME and `ls` stay literal"
+                        },
+                        "test_optional_assembly_metadata.csv:md5,448dcddbac1bbf91664a98d1239f5f0f"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T17:18:32.433331",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.4"
         }
     },
     "test_create_assembly_metadata_csv - stub": {
@@ -107,7 +157,7 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-                        "test_coassembly_assembly_metadata.csv:md5,7fb635e41be449b8d01302eef7cb08de"
+                        "test_coassembly_assembly_metadata.csv:md5,0064efa177595d6e6ee757f9cfe211f4"
                     ]
                 ],
                 "1": [
@@ -134,15 +184,15 @@
                             "assembler_version": "3.15.5",
                             "assembly_type": "metagenome"
                         },
-                        "test_coassembly_assembly_metadata.csv:md5,7fb635e41be449b8d01302eef7cb08de"
+                        "test_coassembly_assembly_metadata.csv:md5,0064efa177595d6e6ee757f9cfe211f4"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-02T13:48:10.099845",
+        "timestamp": "2026-12-23T17:18:26.213559",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.1"
+            "nextflow": "26.10.4"
         }
     }
 }

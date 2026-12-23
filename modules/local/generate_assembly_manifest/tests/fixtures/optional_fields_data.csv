@@ -1,0 +1,2 @@
+Runs,Coverage,Assembler,Version,Filepath,Sample,Library,MinGapLength,MoleculeType,Description
+ERR4918394,20.0,metaSPADES,3.12.1,contigs.fasta.gz,,metagenome,10,genomic DNA,"Lake water metagenome, test assembly"

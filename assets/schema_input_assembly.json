@@ -160,6 +160,46 @@
                 "errorMessage": "Taxon ID must be a positive integer or empty",
                 "description": "NCBI taxon ID for the virtual sample registered for a co-assembly (optional), e.g. 408172 (marine metagenome). Provide when the source samples have different taxon IDs. See the [ENA taxonomy documentation](https://ena-docs.readthedocs.io/en/latest/faq/taxonomy.html). Ignored for assemblies that are not co-assemblies of several samples",
                 "meta": ["tax_id"]
+            },
+            "min_gap_length": {
+                "anyOf": [
+                    {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Minimum gap length must be a positive integer or empty",
+                "description": "Minimum length of consecutive Ns to be considered a gap (optional). Written to the assembly manifest as MINGAPLENGTH",
+                "meta": ["min_gap_length"]
+            },
+            "molecule_type": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "enum": ["genomic DNA", "genomic RNA", "viral cRNA"]
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "default": null,
+                "errorMessage": "Molecule type must be empty or one of 'genomic DNA', 'genomic RNA', 'viral cRNA'",
+                "description": "Molecule type of the assembly (optional): 'genomic DNA', 'genomic RNA' or 'viral cRNA'. Written to the assembly manifest as MOLECULETYPE",
+                "meta": ["molecule_type"]
+            },
+            "description": {
+                "type": "string",
+                "pattern": "^[^\\t\\n\\r]*$",
+                "default": null,
+                "errorMessage": "Description cannot contain tabs or line breaks",
+                "description": "Free text description of the assembly (optional). Written to the assembly manifest as DESCRIPTION",
+                "meta": ["description"]
             }
         },
         "required": ["id", "fasta", "assembler", "assembler_version"],
