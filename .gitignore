@@ -8,6 +8,5 @@ testing*
 *.pyc
 null/
 .lineage/
-.nf-test*
-.idea/
-test_data
+.nf-test/
+.nf-test.log

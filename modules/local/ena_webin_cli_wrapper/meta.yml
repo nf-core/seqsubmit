@@ -19,6 +19,9 @@ input:
         description: |
           Groovy Map containing sample information.
           e.g. `[ id:'sample1' ]`
+          The Webin-CLI submission context is not taken from meta: set it with `ext.args`
+          (e.g. `--context genome` for assemblies, MAGs and bins, `--context transcriptome` for metatranscriptome assemblies,
+          `--context reads` for reads).
     - submission_item:
         type: file
         description: |
