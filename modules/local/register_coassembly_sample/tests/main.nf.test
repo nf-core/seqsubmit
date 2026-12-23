@@ -51,4 +51,34 @@ nextflow_process {
             )
         }
     }
+
+    test("REGISTER_COASSEMBLY_SAMPLE with sample accessions instead of runs") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test_samples' ],
+                    file("${moduleDir}/tests/coassembly_metadata_samples.csv", checkIfExists: true)
+                ]
+                input[1] = true
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.csv.size() == 1 },
+                {
+                    def rows = path(process.out.csv[0][1]).readLines()
+                    assert rows[0] == "Runs,Coverage,Assembler,Version,Filepath,Sample,Library,Platform"
+                    // Several samples: a virtual co-assembly sample replaces the source samples
+                    assert rows[1] ==~ /,10\.0,MEGAHIT,1\.2\.9,contigs1\.fasta\.gz,ERS\d+,metagenome,Illumina HiSeq 2500/
+                    // One sample: no virtual sample is registered and the source sample is kept
+                    assert rows[2] == ",12.0,MEGAHIT,1.2.9,contigs2.fasta.gz,SAMN03025509,metagenome,Illumina HiSeq 2500"
+                }
+            )
+        }
+    }
 }

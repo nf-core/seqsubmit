@@ -19,7 +19,9 @@ input:
         description: Groovy map containing sample metadata
     - csv:
         type: file
-        description: Assembly metadata CSV input for assembly_uploader tool
+        description: |
+          Assembly metadata CSV input for assembly_uploader tool. Source samples are looked up
+          from the run accessions in the "Runs" column or, when it is empty, taken from the "Sample" column
         pattern: "*.csv"
   - test:
       type: string
